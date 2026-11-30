@@ -250,7 +250,12 @@ namespace HardwareHub.Tests
                     }
 
                     mockedVm.TrimRamCommand.Execute(null);
-                    WpfTestHost.PumpDispatcher(DispatcherPriority.ApplicationIdle);
+                    var trimDeadline = DateTime.UtcNow.AddSeconds(10);
+                    while (!mockedVm.RamCleanupBanner.Contains("128 MB liberados") && DateTime.UtcNow < trimDeadline)
+                    {
+                        WpfTestHost.PumpDispatcher(DispatcherPriority.ApplicationIdle);
+                        Thread.Sleep(25);
+                    }
 
                     Assert.Equal(6, mockedVm.HealthItems.Count);
                     Assert.NotEmpty(mockedVm.Suggestions);

@@ -30,7 +30,7 @@ namespace HardwareHub.Services
         public static void TryDelete(string? path)
         {
             if (string.IsNullOrEmpty(path)) return;
-            try { Directory.Delete(path, recursive: true); } catch { }
+            try { Directory.Delete(path, recursive: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         private static void RemoveStaleDirectories(string root)
@@ -43,7 +43,7 @@ namespace HardwareHub.Services
                         TryDelete(dir);
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
     }
 }

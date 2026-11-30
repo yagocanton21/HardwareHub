@@ -1,19 +1,24 @@
-name: Build and Release Hardware HUB
+name: Release Hardware HUB
 
+# Publica somente quando uma tag de versão é enviada, por exemplo:
+#   git tag v1.0.30 && git push origin v1.0.30
+# A tag precisa ser igual à <Version> do HardwareHub.csproj.
 on:
   push:
-    branches:
-      - main
-      - master
-  workflow_dispatch:
+    tags:
+      - 'v*.*.*'
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     name: Build Portable Windows Executable
     runs-on: windows-latest
+    env:
+      # Opcional: certificado de assinatura de código (PFX em Base64) e sua senha.
+      SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+      SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
 
     steps:
       - name: Checkout Code
@@ -21,25 +26,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          global-json-file: global.json
 
-      - name: Compute Automatic Version
+      - name: Check Version Against Tag
         id: get_version
         shell: pwsh
         run: |
-          # Incrementa a versão automaticamente a cada push na nuvem
-          $runNumber = "${{ github.run_number }}"
-          $version = "1.0.$runNumber"
-          $tag = "v$version"
-          Write-Host "Versão gerada automaticamente: $tag"
-          Write-Output "tag=$tag" >> $env:GITHUB_OUTPUT
+          $tag = "${{ github.ref_name }}"
+          [xml]$project = Get-Content "src/HardwareHub/HardwareHub.csproj"
+          $version = "$($project.Project.PropertyGroup.Version)".Trim()
+          if ($tag -ne "v$version") {
+            Write-Error "A tag $tag não corresponde à versão $version do HardwareHub.csproj."
+            exit 1
+          }
           Write-Output "version=$version" >> $env:GITHUB_OUTPUT
-
-      - name: Restore Dependencies
-        run: dotnet restore src/HardwareHub/HardwareHub.csproj
 
       - name: Run Tests
         timeout-minutes: 15
@@ -55,9 +58,6 @@ jobs:
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=true `
-            -p:Version="${{ steps.get_version.outputs.version }}" `
-            -p:AssemblyVersion="${{ steps.get_version.outputs.version }}.0" `
-            -p:FileVersion="${{ steps.get_version.outputs.version }}.0" `
             -o dist/release
 
       - name: Verify Executable
@@ -70,6 +70,23 @@ jobs:
           $size = (Get-Item "dist/release/HardwareHub.exe").Length / 1MB
           Write-Host ("HardwareHub.exe built successfully! Size: {0:N1} MB" -f $size)
 
+      - name: Sign Executable
+        if: env.SIGN_PFX_BASE64 != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+              Sort-Object FullName | Select-Object -Last 1
+            if ($null -eq $signtool) { throw "signtool.exe não encontrado." }
+            & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfx /p $env:SIGN_PFX_PASSWORD "dist/release/HardwareHub.exe"
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao assinar o executável." }
+          } finally {
+            Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+          }
+
+      # O hash é gerado depois da assinatura, que altera o arquivo.
       - name: Generate SHA256SUMS
         shell: pwsh
         run: |
@@ -79,8 +96,8 @@ jobs:
       - name: Create GitHub Release and Upload Asset
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.get_version.outputs.tag }}
-          name: Hardware HUB ${{ steps.get_version.outputs.tag }}
+          tag_name: ${{ github.ref_name }}
+          name: Hardware HUB v${{ steps.get_version.outputs.version }}
           draft: false
           prerelease: false
           make_latest: true

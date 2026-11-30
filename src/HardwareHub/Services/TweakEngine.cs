@@ -77,7 +77,7 @@ namespace HardwareHub.Services
                 {
                     File.Copy(_backupFilePath, $"{_backupFilePath}.{DateTime.Now:yyyyMMdd-HHmmss}.corrompido", overwrite: true);
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             return new Dictionary<string, TweakBackupEntry>();
@@ -194,7 +194,7 @@ namespace HardwareHub.Services
                     {
                         foreach (TweakBackupSnapshot snapshot in Enumerable.Reverse(entry.Snapshots))
                         {
-                            try { RestoreSnapshot(snapshot); } catch { }
+                            try { RestoreSnapshot(snapshot); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                         }
                         _backup.Remove(tweak.Id);
                         SaveBackup();
@@ -404,7 +404,7 @@ namespace HardwareHub.Services
         {
             foreach (Process proc in Process.GetProcessesByName("explorer"))
             {
-                try { proc.Kill(); } catch { }
+                try { proc.Kill(); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             Thread.Sleep(1200);

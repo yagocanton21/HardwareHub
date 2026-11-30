@@ -291,7 +291,7 @@ namespace HardwareHub.ViewModels
         public void CancelProbe()
         {
             try { _cts?.Cancel(); }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         private void RebuildPointVisuals(CapacityPointState[]? states)

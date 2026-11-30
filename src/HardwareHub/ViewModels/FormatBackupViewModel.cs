@@ -345,7 +345,7 @@ namespace HardwareHub.ViewModels
         public void CancelActiveTask()
         {
             try { _cts?.Cancel(); }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         private void InvalidateCommands()

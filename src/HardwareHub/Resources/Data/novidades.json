@@ -1,5 +1,27 @@
 [
   {
+    "versao": "1.0.34",
+    "data": "30/11/2026",
+    "novidades": [
+      "Log diário do aplicativo em %LocalAppData%\\HardwareHub\\Logs para facilitar o suporte",
+      "Atualizador restaura a versão anterior quando a nova falha ao iniciar",
+      "Nomes de acessibilidade nos controles para leitores de tela"
+    ],
+    "melhorias": [
+      "Migração para o .NET 10, com suporte de longo prazo",
+      "Leitura de sensores em segundo plano, sem travar a interface",
+      "Instalação, atualização e reinstalação pelo Winget agora entram em uma fila única",
+      "Console de atividades limitado às últimas 2000 linhas",
+      "Limpeza lista no console os itens selecionados"
+    ],
+    "correcoes": [
+      "Corrigido travamento da janela ao aguardar outra instalação do Winget",
+      "Corrigida a limpeza da Lixeira, que agora confere o resultado e avisa quando sobram itens",
+      "Desinstaladores de programas instalados por usuário agora abrem sem elevação",
+      "Corrigidos ícones que apareciam como quadrados no Windows 10"
+    ]
+  },
+  {
     "versao": "1.0.29",
     "data": "13/11/2026",
     "novidades": [

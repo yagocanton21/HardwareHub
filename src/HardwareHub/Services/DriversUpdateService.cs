@@ -145,8 +145,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return list.OrderBy(r => r.ClassLabel).ThenBy(r => r.Device).ToList();
@@ -195,8 +196,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             // Detect Microsoft Basic Display Adapter
@@ -228,8 +230,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return raw
@@ -353,8 +356,9 @@ namespace HardwareHub.Services
                     info.SupportUrl = "https://www.google.com/search?q=" + Uri.EscapeDataString($"{info.Maker} {info.Model} drivers".Trim());
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return info;
@@ -407,8 +411,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return gpus;
@@ -433,8 +438,9 @@ namespace HardwareHub.Services
             {
                 exportedDirs = Directory.GetDirectories(dest).Length;
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             if (exportedDirs == 0 && !Directory.EnumerateFiles(dest, "*.inf", SearchOption.AllDirectories).Any())
@@ -444,8 +450,9 @@ namespace HardwareHub.Services
                     if (!Directory.EnumerateFileSystemEntries(dest).Any())
                         Directory.Delete(dest);
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
 
                 return exit == 0 && IsAdministrator()
@@ -477,8 +484,9 @@ namespace HardwareHub.Services
                     if ((bool)sysInfo.RebootRequired) return true;
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             try
@@ -507,7 +515,7 @@ namespace HardwareHub.Services
                     ?? throw new InvalidOperationException("O serviço Windows Update (COM) não está disponível.");
 
                 dynamic session = Activator.CreateInstance(sessionType)!;
-                try { session.ClientApplicationID = "Hardware HUB"; } catch { }
+                try { session.ClientApplicationID = "Hardware HUB"; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                 dynamic searcher = session.CreateUpdateSearcher();
                 dynamic result = searcher.Search("IsInstalled=0 and IsHidden=0");
@@ -519,17 +527,17 @@ namespace HardwareHub.Services
                     dynamic upd = result.Updates.Item(i);
 
                     string kb = "";
-                    try { if (upd.KBArticleIDs.Count > 0) kb = "KB" + (string)upd.KBArticleIDs.Item(0); } catch { }
+                    try { if (upd.KBArticleIDs.Count > 0) kb = "KB" + (string)upd.KBArticleIDs.Item(0); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                     long size = 0;
-                    try { size = Convert.ToInt64(upd.MaxDownloadSize); } catch { }
+                    try { size = Convert.ToInt64(upd.MaxDownloadSize); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                     bool isDriver = false;
                     bool isOpt = false;
                     bool reqInput = false;
-                    try { isDriver = (int)upd.Type == 2; } catch { }
-                    try { isOpt = (bool)upd.BrowseOnly; } catch { }
-                    try { reqInput = (bool)upd.InstallationBehavior.CanRequestUserInput; } catch { }
+                    try { isDriver = (int)upd.Type == 2; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
+                    try { isOpt = (bool)upd.BrowseOnly; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
+                    try { reqInput = (bool)upd.InstallationBehavior.CanRequestUserInput; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                     list.Add(new WindowsUpdateItemModel
                     {
@@ -574,7 +582,7 @@ namespace HardwareHub.Services
                 {
                     if (item.NativeComUpdate == null) continue;
                     dynamic com = item.NativeComUpdate;
-                    try { if (!(bool)com.EulaAccepted) com.AcceptEula(); } catch { }
+                    try { if (!(bool)com.EulaAccepted) com.AcceptEula(); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     try { allDownloaded &= (bool)com.IsDownloaded; } catch { allDownloaded = false; }
                     coll.Add(com);
                 }
@@ -628,8 +636,9 @@ namespace HardwareHub.Services
             {
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
         }
 
@@ -648,8 +657,9 @@ namespace HardwareHub.Services
                 if (!string.IsNullOrWhiteSpace(wmiDate))
                     return ManagementDateTimeConverter.ToDateTime(wmiDate).ToString("dd/MM/yyyy");
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
             return "—";
         }
@@ -664,7 +674,7 @@ namespace HardwareHub.Services
                 RedirectStandardError = true
             };
             using var proc = Process.Start(psi) ?? throw new InvalidOperationException($"Não foi possível iniciar {exe}.");
-            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
+            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
             var stdout = await proc.StandardOutput.ReadToEndAsync(CancellationToken.None);
             var stderr = await proc.StandardError.ReadToEndAsync(CancellationToken.None);
             await proc.WaitForExitAsync(ct);

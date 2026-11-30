@@ -154,7 +154,7 @@ try {{
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             string edition = WindowsRegistryBackend.Instance.Read(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "ProductName").Data?.ToString() ?? "Windows";
             if (Environment.OSVersion.Version.Build >= 22000)
@@ -200,7 +200,7 @@ try {{
                         rebootPending = (bool)sysInfo.RebootRequired;
                     }
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                 try
                 {
@@ -240,7 +240,7 @@ try {{
             {
                 Process.Start(new ProcessStartInfo("ms-settings:windowsupdate") { UseShellExecute = true });
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
     }
 }

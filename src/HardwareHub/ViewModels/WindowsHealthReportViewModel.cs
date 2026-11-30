@@ -408,7 +408,7 @@ namespace HardwareHub.ViewModels
         private void RefreshSuggestionsAndPreview()
         {
             DiskOptimizationConfig? diskConfig = null;
-            try { diskConfig = _diskOptService.ReadConfig(); } catch { }
+            try { diskConfig = _diskOptService.ReadConfig(); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             var suggestions = _reportService.EvaluateSuggestions(_lastInventory, _lastHealthReport, diskConfig);
             // Aponta reparos de WMI/Relógio diretamente para a sub-aba Reparos Extras

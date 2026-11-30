@@ -518,8 +518,9 @@ namespace HardwareHub.Services
                 totalDisk = di.TotalSize;
                 freeDisk = di.AvailableFreeSpace;
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             bool? uefi = GetFirmwareType(out int fwType) ? fwType switch { 2 => true, 1 => false, _ => null } : null;
@@ -532,8 +533,9 @@ namespace HardwareHub.Services
                 if (k?.GetValue("UEFISecureBootEnabled") is int v)
                     sb = v;
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             uint tbsRes = TbsTpmNotFound;
@@ -543,8 +545,9 @@ namespace HardwareHub.Services
                 tbsRes = Tbsi_GetDeviceInfo((uint)Marshal.SizeOf<TpmDeviceInfo>(), out var info);
                 tpmVer = info.TpmVersion;
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return new HardwareProbeSnapshot(
@@ -603,8 +606,9 @@ namespace HardwareHub.Services
                     return new CpuSnapshot(name, cores, mhz, arch);
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
             return new CpuSnapshot("Processador", Environment.ProcessorCount, 0, -1);
         }
@@ -627,8 +631,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
             return gpus;
         }

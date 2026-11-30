@@ -87,6 +87,28 @@ namespace HardwareHub.Tests
             Assert.True(File.Exists(original));
         }
 
+        [Theory]
+        [InlineData(0, null)]
+        [InlineData(3, "continuam na Lixeira")]
+        public async Task CleanRecycleBin_ReportsItemsThatRemain(int itemsLeft, string? expectedWarning)
+        {
+            var rule = new CleanupRuleDef { Id = "lixeira", Titulo = "Lixeira", Especial = "lixeira" };
+            bool emptied = false;
+            // Ganchos falsos: o teste nunca toca na Lixeira real.
+            var service = new StorageCleanerService(
+                customRules: new[] { rule },
+                recycleBinQuery: () => emptied
+                    ? new CleanScanResult(itemsLeft * 100, itemsLeft, 0, null)
+                    : new CleanScanResult(1000, 10, 0, null),
+                recycleBinEmpty: _ => { emptied = true; return 0; });
+
+            var result = await service.CleanRulesAsync(new[] { new CleanupItemViewModel(rule) { IsSelected = true } });
+
+            Assert.Equal(10 - itemsLeft, result.FilesDeleted);
+            if (expectedWarning == null) Assert.Empty(result.Errors);
+            else Assert.Contains(expectedWarning, Assert.Single(result.Errors));
+        }
+
         [Fact]
         public async Task Cleaner_SkipsTargetsReachedThroughAJunction()
         {

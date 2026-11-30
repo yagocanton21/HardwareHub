@@ -163,7 +163,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return result;
         }
 

@@ -118,7 +118,7 @@ namespace HardwareHub.Services
             }
             finally
             {
-                try { if (File.Exists(tempXml)) File.Delete(tempXml); } catch { }
+                try { if (File.Exists(tempXml)) File.Delete(tempXml); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
         }
 

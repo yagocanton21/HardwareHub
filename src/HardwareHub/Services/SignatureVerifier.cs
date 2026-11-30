@@ -44,7 +44,7 @@ namespace HardwareHub.Services
                 }
                 catch (OperationCanceledException)
                 {
-                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     return false;
                 }
             }

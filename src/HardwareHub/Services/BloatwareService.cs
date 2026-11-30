@@ -373,29 +373,17 @@ if (Get-AppxPackage -Name '{escPkg}') {{ 'OK' }}";
 
             if (!string.IsNullOrEmpty(record.StoreId) && Regex.IsMatch(record.StoreId, "^[A-Za-z0-9]{12}$"))
             {
-                string wingetPath = SoftwareService.GetWingetPath();
-                var psi = new ProcessStartInfo(wingetPath,
-                    $"install --id {record.StoreId} --source msstore --accept-package-agreements --accept-source-agreements --silent --disable-interactivity")
-                {
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true
-                };
+                using IDisposable wingetLock = await WingetCli.AcquireLockAsync(ct: ct);
+                var (exitCode, _) = await WingetCli.RunAsync(
+                    WingetCli.GetPath(),
+                    $"install --id {record.StoreId} --source msstore --accept-package-agreements --accept-source-agreements --silent --disable-interactivity",
+                    ct: ct);
 
-                using var proc = Process.Start(psi);
-                if (proc != null)
+                uint code = unchecked((uint)exitCode);
+                if (exitCode == 0 || code == 0x8A15002B || code == 0x8A150061)
                 {
-                    var outTask = proc.StandardOutput.ReadToEndAsync(ct);
-                    var errTask = proc.StandardError.ReadToEndAsync(ct);
-                    await proc.WaitForExitAsync(ct);
-                    await Task.WhenAll(outTask, errTask);
-                    uint code = unchecked((uint)proc.ExitCode);
-                    if (proc.ExitCode == 0 || code == 0x8A15002B || code == 0x8A150061)
-                    {
-                        MarkReinstalled(record);
-                        return (true, $"{record.Nome} reinstalado via Microsoft Store.");
-                    }
+                    MarkReinstalled(record);
+                    return (true, $"{record.Nome} reinstalado via Microsoft Store.");
                 }
             }
 
@@ -412,7 +400,7 @@ if (Get-AppxPackage -Name '{escPkg}') {{ 'OK' }}";
                            ?? new List<RemovedBloatwareRecord>();
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return new List<RemovedBloatwareRecord>();
         }
 
@@ -444,7 +432,7 @@ if (Get-AppxPackage -Name '{escPkg}') {{ 'OK' }}";
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(_historyPath, JsonSerializer.Serialize(records, JsonOptions));
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         private static int ParseTag(string[] lines, string key)
@@ -479,7 +467,7 @@ if (Get-AppxPackage -Name '{escPkg}') {{ 'OK' }}";
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
             using var reg = linkedCts.Token.Register(() =>
             {
-                try { proc.Kill(entireProcessTree: true); } catch { }
+                try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             });
 
             var outTask = proc.StandardOutput.ReadToEndAsync(CancellationToken.None);
@@ -501,7 +489,7 @@ if (Get-AppxPackage -Name '{escPkg}') {{ 'OK' }}";
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
             using var reg = linkedCts.Token.Register(() =>
             {
-                try { proc.Kill(entireProcessTree: true); } catch { }
+                try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             });
 
             var stdoutBuilder = new StringBuilder();

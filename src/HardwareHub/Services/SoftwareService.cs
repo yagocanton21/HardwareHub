@@ -8,12 +8,6 @@ namespace HardwareHub.Services
 {
     public class SoftwareService
     {
-        private sealed class WingetLockLease(ManualResetEventSlim releaseSignal) : IDisposable
-        {
-            public void Dispose() => releaseSignal.Set();
-        }
-
-        private const string WingetMutexName = @"Local\HardwareHub-winget-instalacao";
         private static readonly object InstallLogLock = new();
         private static readonly string InstallLogDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -240,108 +234,6 @@ namespace HardwareHub.Services
             return false;
         }
 
-        private static Task<IDisposable> AcquireWingetLockAsync(Action? onWaiting = null, CancellationToken ct = default)
-        {
-            var acquired = new TaskCompletionSource<IDisposable>(TaskCreationOptions.RunContinuationsAsynchronously);
-            var releaseSignal = new ManualResetEventSlim(false);
-
-            var thread = new Thread(() =>
-            {
-                bool holdsMutex = false;
-                try
-                {
-                    using var mutex = new Mutex(false, WingetMutexName);
-                    bool notified = false;
-                    while (!holdsMutex)
-                    {
-                        if (ct.IsCancellationRequested)
-                        {
-                            acquired.TrySetCanceled(ct);
-                            return;
-                        }
-
-                        try
-                        {
-                            holdsMutex = mutex.WaitOne(500);
-                        }
-                        catch (AbandonedMutexException)
-                        {
-                            holdsMutex = true;
-                        }
-
-                        if (!holdsMutex && !notified)
-                        {
-                            notified = true;
-                            onWaiting?.Invoke();
-                        }
-                    }
-
-                    acquired.TrySetResult(new WingetLockLease(releaseSignal));
-                    releaseSignal.Wait();
-                    mutex.ReleaseMutex();
-                }
-                catch (Exception ex)
-                {
-                    acquired.TrySetException(ex);
-                }
-                finally
-                {
-                    releaseSignal.Dispose();
-                }
-            })
-            {
-                IsBackground = true,
-                Name = "HardwareHub-WingetLock"
-            };
-            thread.Start();
-
-            return acquired.Task;
-        }
-
-        public static string GetWingetPath()
-        {
-            // 1. Procura diretamente no PATH do sistema
-            try
-            {
-                using var proc = Process.Start(new ProcessStartInfo
-                {
-                    FileName = "where.exe",
-                    Arguments = "winget",
-                    RedirectStandardOutput = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                });
-                if (proc != null)
-                {
-                    string? output = proc.StandardOutput.ReadLine()?.Trim();
-                    proc.WaitForExit(2000);
-                    if (!string.IsNullOrEmpty(output) && File.Exists(output))
-                        return output;
-                }
-            }
-            catch { }
-
-            // 2. Caminhos conhecidos no WindowsApps e LocalAppData
-            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string userWinget = Path.Combine(localAppData, @"Microsoft\WindowsApps\winget.exe");
-            if (File.Exists(userWinget)) return userWinget;
-
-            string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-            string windowsApps = Path.Combine(programFiles, "WindowsApps");
-            if (Directory.Exists(windowsApps))
-            {
-                try
-                {
-                    var wingetExes = Directory.GetFiles(windowsApps, "winget.exe", SearchOption.AllDirectories);
-                    var best = wingetExes.OrderByDescending(File.GetLastWriteTime).FirstOrDefault();
-                    if (!string.IsNullOrEmpty(best)) return best;
-                }
-                catch { }
-            }
-
-            return "winget";
-        }
-
         private HashSet<string> GetInstalledSoftwareNamesFromRegistry()
         {
             var results = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -375,7 +267,7 @@ namespace HardwareHub.Services
                             }
                         }
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 }
             }
 
@@ -393,246 +285,33 @@ namespace HardwareHub.Services
             logCallback($"[DIAGNOSTICO {operationId}] Log persistente: {GetInstallLogPath()}");
             logCallback($"[INFO] Solicitando instalação do pacote {item.Name} ({item.WingetId})...");
 
-            // Tratamento especial para pacotes do catalogo oficial HUB Pro (locale, escopo usuario sem admin, tweaks de idioma).
-            if (item.Definition != null)
+            if (item.Definition == null)
             {
-                var progress = new Progress<string>(status => item.StatusMessage = status);
-                var outcome = await new AppCatalogService().InstallProgramAsync(
-                    item.Definition,
-                    progress,
-                    line =>
-                    {
-                        WriteInstallLog(operationId, line);
-                        logCallback(line);
-                    });
-
+                item.Status = PackageStatus.Failed;
+                item.StatusMessage = "Pacote fora do catálogo";
                 item.IsIndeterminate = false;
-                item.ProgressValue = outcome.Success ? 100 : 0;
-                item.Status = outcome.Success ? PackageStatus.Installed : PackageStatus.Failed;
-                item.StatusMessage = outcome.ShortMessage;
-                WriteInstallLog(operationId, $"END success={outcome.Success}; exit={outcome.ExitCode}; msg={outcome.ShortMessage}; elapsedMs={stopwatch.ElapsedMilliseconds}");
-                return outcome.Success;
+                WriteInstallLog(operationId, "END success=False; msg=package without catalog definition");
+                logCallback($"[ERRO] {item.Name} não tem definição no catálogo.");
+                return false;
             }
 
-            // Tratamento especial para o Microsoft 365 / Office:
-            // A Microsoft atualiza silenciosamente os binários na CDN antes do repositório da comunidade do Winget ser atualizado,
-            // gerando o erro de hash mismatch 0x8A150011 (-1978335215).
-            // Baixamos o executável oficial assinado pela Microsoft direto da CDN, garantindo 100% de sucesso!
-            if (item.Id == "msoffice")
-            {
-                return await InstallOfficeDirectAsync(item, logCallback);
-            }
-
-            return await Task.Run(async () =>
-            {
-                using var wingetLock = await AcquireWingetLockAsync(() =>
+            // Locale, escopo de usuário sem admin e ajustes de idioma vêm da definição do catálogo.
+            var progress = new Progress<string>(status => item.StatusMessage = status);
+            var outcome = await new AppCatalogService().InstallProgramAsync(
+                item.Definition,
+                progress,
+                line =>
                 {
-                    item.StatusMessage = "Aguardando outra instalação...";
-                    WriteInstallLog(operationId, "WAITING for active winget mutex");
-                    logCallback($"[FILA] {item.Name} aguardando término da instalação em andamento...");
+                    WriteInstallLog(operationId, line);
+                    logCallback(line);
                 });
 
-                item.StatusMessage = "Iniciando download...";
-                try
-                {
-                    bool isMsStore = item.WingetId.StartsWith("9N", StringComparison.OrdinalIgnoreCase);
-                    string sourceArg = isMsStore ? "-s msstore" : "-s winget";
-                    string exactArg = isMsStore ? "" : "--exact";
-                    string flags = "--force --disable-interactivity --silent --accept-package-agreements --accept-source-agreements";
-                    string wingetPath = GetWingetPath();
-                    string arguments = $"install --id \"{item.WingetId}\" {sourceArg} {exactArg} {flags}";
-                    WriteInstallLog(operationId, $"COMMAND executable={wingetPath}; arguments={arguments}");
-
-                    var startInfo = new ProcessStartInfo
-                    {
-                        FileName = wingetPath,
-                        Arguments = arguments,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                        StandardOutputEncoding = System.Text.Encoding.UTF8,
-                        StandardErrorEncoding = System.Text.Encoding.UTF8
-                    };
-
-                    using var process = new Process { StartInfo = startInfo };
-                    bool hasInstalledSuccessMessage = false;
-
-                    process.OutputDataReceived += (s, e) =>
-                    {
-                        if (!string.IsNullOrEmpty(e.Data))
-                        {
-                            WriteInstallLog(operationId, $"STDOUT {e.Data}");
-                            logCallback(e.Data);
-                            if (e.Data.Contains("Downloading", StringComparison.OrdinalIgnoreCase) || e.Data.Contains("Baixando", StringComparison.OrdinalIgnoreCase))
-                            {
-                                item.StatusMessage = "Baixando pacote...";
-                            }
-                            else if (e.Data.Contains("Installing", StringComparison.OrdinalIgnoreCase) || e.Data.Contains("Instalando", StringComparison.OrdinalIgnoreCase))
-                            {
-                                item.StatusMessage = "Instalando no Windows...";
-                            }
-
-                            if (e.Data.Contains("Successfully installed", StringComparison.OrdinalIgnoreCase) ||
-                                e.Data.Contains("Instalado com êxito", StringComparison.OrdinalIgnoreCase) ||
-                                e.Data.Contains("No available upgrade found", StringComparison.OrdinalIgnoreCase) ||
-                                e.Data.Contains("No newer package versions", StringComparison.OrdinalIgnoreCase) ||
-                                e.Data.Contains("already installed", StringComparison.OrdinalIgnoreCase) ||
-                                e.Data.Contains("já está instalado", StringComparison.OrdinalIgnoreCase))
-                            {
-                                hasInstalledSuccessMessage = true;
-                            }
-                        }
-                    };
-
-                    process.ErrorDataReceived += (s, e) =>
-                    {
-                        if (!string.IsNullOrEmpty(e.Data))
-                        {
-                            WriteInstallLog(operationId, $"STDERR {e.Data}");
-                            logCallback($"[STDERR] {e.Data}");
-                        }
-                    };
-
-                    if (!process.Start())
-                    {
-                        throw new InvalidOperationException("O processo winget nao foi iniciado.");
-                    }
-
-                    WriteInstallLog(operationId, $"PROCESS_STARTED pid={process.Id}");
-                    process.BeginOutputReadLine();
-                    process.BeginErrorReadLine();
-
-                    using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
-                    try
-                    {
-                        await process.WaitForExitAsync(timeout.Token);
-                    }
-                    catch (OperationCanceledException) when (timeout.IsCancellationRequested)
-                    {
-                        WriteInstallLog(operationId, $"TIMEOUT elapsed={stopwatch.Elapsed}; killing process tree");
-                        try { process.Kill(entireProcessTree: true); } catch { }
-                        item.Status = PackageStatus.Failed;
-                        item.StatusMessage = "Tempo limite excedido (15 min)";
-                        item.IsIndeterminate = false;
-                        logCallback("[ERRO] O winget excedeu 15 minutos e foi encerrado. Consulte o log de diagnostico.");
-                        return false;
-                    }
-
-                    WriteInstallLog(operationId, $"PROCESS_EXIT code={process.ExitCode}; hex=0x{unchecked((uint)process.ExitCode):X8}; elapsed={stopwatch.Elapsed}");
-
-                    // 0 = Sucesso
-                    // 3010 = Sucesso (reinicialização pendente)
-                    // 1641 = Sucesso (reinicialização iniciada)
-                    // 0x8A15002B = Pacote já instalado
-                    // 0x8A15002D = Nenhuma atualização disponível (já instalado)
-                    // 0x8A150033 = Nenhuma ação necessária
-                    bool isOk = (process.HasExited && (
-                        process.ExitCode == 0 ||
-                        process.ExitCode == 3010 ||
-                        process.ExitCode == 1641 ||
-                        unchecked((uint)process.ExitCode) == 0x8A15002B ||
-                        unchecked((uint)process.ExitCode) == 0x8A15002D ||
-                        unchecked((uint)process.ExitCode) == 0x8A150033
-                    )) || hasInstalledSuccessMessage;
-
-                    if (isOk)
-                    {
-                        item.Status = PackageStatus.Installed;
-                        item.StatusMessage = process.ExitCode == 3010 ? "Instalado (Reinício necessário)" : "Instalado com sucesso!";
-                        item.IsIndeterminate = false;
-                        logCallback($"[SUCESSO] {item.Name} instalado com êxito!");
-                        return true;
-                    }
-                    else
-                    {
-                        uint unsignedCode = unchecked((uint)process.ExitCode);
-                        WriteInstallLog(operationId, $"FAILURE exitCode={process.ExitCode}; hex=0x{unsignedCode:X8}; elapsed={stopwatch.Elapsed}");
-                        item.Status = PackageStatus.Failed;
-                        item.StatusMessage = unsignedCode switch
-                        {
-                            0x8A150011 => "Falha de hash (0x8A150011)",
-                            0x8A150014 => "Pacote não encontrado",
-                            0x8A150010 => "Sem instalador compatível",
-                            0x80070005 or 740 => "Requer privilégios de Admin",
-                            _ => $"Falha (0x{unsignedCode:X8})"
-                        };
-                        item.IsIndeterminate = false;
-                        logCallback($"[ERRO] Código de saída winget: {process.ExitCode} (0x{unsignedCode:X8})");
-                        return false;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    WriteInstallLog(operationId, $"EXCEPTION type={ex.GetType().Name}; message={ex.Message}; elapsed={stopwatch.Elapsed}");
-                    item.Status = PackageStatus.Failed;
-                    item.StatusMessage = "Erro ao executar winget";
-                    item.IsIndeterminate = false;
-                    logCallback($"[EXCEÇÃO] {ex.Message}");
-                    return false;
-                }
-            });
-        }
-
-        private async Task<bool> InstallOfficeDirectAsync(SoftwareItem item, Action<string> logCallback)
-        {
-            try
-            {
-                item.StatusMessage = "Baixando instalador oficial...";
-                logCallback("[OFFICE] Baixando instalador oficial direto da CDN da Microsoft (officecdn.microsoft.com)...");
-
-                string tempSetup = Path.Combine(SecureStaging.CreateDirectory(), "OfficeSetup.exe");
-                using (var httpClient = new System.Net.Http.HttpClient())
-                {
-                    httpClient.Timeout = TimeSpan.FromMinutes(5);
-                    using var response = await httpClient.GetAsync("https://officecdn.microsoft.com/pr/wsus/setup.exe", System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
-                    response.EnsureSuccessStatusCode();
-
-                    using var fs = new FileStream(tempSetup, FileMode.Create, FileAccess.Write, FileShare.None);
-                    await response.Content.CopyToAsync(fs);
-                }
-
-                if (!await SignatureVerifier.IsSignedByAsync(tempSetup, "Microsoft Corporation"))
-                {
-                    SecureStaging.TryDelete(Path.GetDirectoryName(tempSetup));
-                    item.Status = PackageStatus.Failed;
-                    item.StatusMessage = "Assinatura inválida";
-                    item.IsIndeterminate = false;
-                    logCallback("[OFFICE ERRO] O instalador baixado não tem assinatura válida da Microsoft. Execução cancelada.");
-                    return false;
-                }
-
-                item.StatusMessage = "Iniciando instalador do Office...";
-                logCallback("[OFFICE] Download concluído com sucesso. Iniciando instalador oficial do Microsoft 365 na tela...");
-
-                var psi = new ProcessStartInfo
-                {
-                    FileName = tempSetup,
-                    UseShellExecute = true
-                };
-
-                using var proc = Process.Start(psi);
-                if (proc != null)
-                {
-                    item.Status = PackageStatus.Installed;
-                    item.StatusMessage = "Instalador iniciado!";
-                    item.IsIndeterminate = false;
-                    logCallback("[OFFICE SUCESSO] Instalador oficial da Microsoft iniciado com sucesso na área de trabalho.");
-                    return true;
-                }
-
-                item.Status = PackageStatus.Failed;
-                item.StatusMessage = "Falha ao iniciar";
-                return false;
-            }
-            catch (Exception ex)
-            {
-                item.Status = PackageStatus.Failed;
-                item.StatusMessage = "Erro no download";
-                item.IsIndeterminate = false;
-                logCallback($"[OFFICE ERRO] {ex.Message}");
-                return false;
-            }
+            item.IsIndeterminate = false;
+            item.ProgressValue = outcome.Success ? 100 : 0;
+            item.Status = outcome.Success ? PackageStatus.Installed : PackageStatus.Failed;
+            item.StatusMessage = outcome.ShortMessage;
+            WriteInstallLog(operationId, $"END success={outcome.Success}; exit={outcome.ExitCode}; msg={outcome.ShortMessage}; elapsedMs={stopwatch.ElapsedMilliseconds}");
+            return outcome.Success;
         }
 
         public async Task<bool> InstallPawnIODirectAsync(Action<string> logCallback)
@@ -663,7 +342,7 @@ namespace HardwareHub.Services
                         }
                     }
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                 // 2. Se não encontrou embutido, baixa do GitHub Releases
                 if (!fileReady)
@@ -709,7 +388,7 @@ namespace HardwareHub.Services
                     }
                     catch (OperationCanceledException)
                     {
-                        try { proc.Kill(entireProcessTree: true); } catch { }
+                        try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                         logCallback("[DRIVER] Tempo limite excedido ao instalar PawnIO.");
                         return HardwareService.IsPawnIOInstalled;
                     }
@@ -726,141 +405,6 @@ namespace HardwareHub.Services
             {
                 SecureStaging.TryDelete(stagingDir);
             }
-        }
-
-        public async Task<List<SoftwareItem>> SearchWingetOnlineAsync(string query)
-        {
-            var list = new List<SoftwareItem>();
-            if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2) return list;
-
-            return await Task.Run(() =>
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = GetWingetPath(),
-                        Arguments = $"search \"{query.Trim().Replace("\"", "")}\" --accept-source-agreements --disable-interactivity -n 14",
-                        RedirectStandardOutput = true,
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                        StandardOutputEncoding = System.Text.Encoding.UTF8
-                    };
-
-                    using var process = Process.Start(psi);
-                    if (process == null) return list;
-
-                    var outputTask = process.StandardOutput.ReadToEndAsync();
-                    if (!process.WaitForExit(15000))
-                    {
-                        try { process.Kill(entireProcessTree: true); } catch { }
-                        return list;
-                    }
-
-                    string output = outputTask.GetAwaiter().GetResult();
-                    var normalizedLines = output
-                        .Replace("\r\n", "\n")
-                        .Split('\n')
-                        .Select(l => l.Contains('\r') ? l[(l.LastIndexOf('\r') + 1)..] : l)
-                        .ToList();
-
-                    int dividerIndex = normalizedLines.FindIndex(l =>
-                    {
-                        string t = l.Trim();
-                        return t.Length >= 15 && t.All(c => c == '-');
-                    });
-
-                    if (dividerIndex < 1) return list;
-
-                    string header = normalizedLines[dividerIndex - 1];
-                    var colStarts = new List<int>();
-                    for (int i = 0; i < header.Length; i++)
-                    {
-                        if (header[i] != ' ' && (i == 0 || header[i - 1] == ' '))
-                        {
-                            colStarts.Add(i);
-                        }
-                    }
-
-                    if (colStarts.Count < 3) return list;
-
-                    for (int row = dividerIndex + 1; row < normalizedLines.Count; row++)
-                    {
-                        string line = normalizedLines[row].TrimEnd();
-                        if (string.IsNullOrWhiteSpace(line) || line.StartsWith("<")) continue;
-
-                        string name = "";
-                        string id = "";
-                        string version = "";
-
-                        bool columnsAligned = line.Length > colStarts[1] &&
-                                              !colStarts.Skip(1).Take(2).Any(pos => pos < line.Length && pos > 0 && line[pos - 1] != ' ');
-
-                        if (columnsAligned)
-                        {
-                            int endName = Math.Min(colStarts[1], line.Length);
-                            name = line[..endName].Trim();
-
-                            int startId = colStarts[1];
-                            int endId = line.Length > colStarts[2] ? colStarts[2] : line.Length;
-                            id = line[startId..endId].Trim();
-
-                            if (line.Length > colStarts[2])
-                            {
-                                int startVer = colStarts[2];
-                                int endVer = colStarts.Count >= 4 && line.Length > colStarts[3] ? colStarts[3] : line.Length;
-                                version = line[startVer..endVer].Trim();
-                            }
-                        }
-
-                        // Fallback da direita para esquerda quando nomes longos invadem a coluna de Id
-                        if (!columnsAligned || string.IsNullOrEmpty(id) || id.Contains(' '))
-                        {
-                            var tokens = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                            int idTokenIdx = -1;
-                            for (int t = tokens.Length - 1; t >= 1; t--)
-                            {
-                                string cand = tokens[t];
-                                if (Regex.IsMatch(cand, @"^([A-Za-z0-9][A-Za-z0-9._-]*\.[A-Za-z0-9._-]+|9[A-Za-z0-9]{8,})$"))
-                                {
-                                    idTokenIdx = t;
-                                    break;
-                                }
-                            }
-
-                            if (idTokenIdx < 1) continue;
-                            name = string.Join(' ', tokens.Take(idTokenIdx));
-                            id = tokens[idTokenIdx];
-                            version = idTokenIdx + 1 < tokens.Length ? tokens[idTokenIdx + 1] : "";
-                        }
-
-                        name = name.TrimEnd('…').Trim();
-                        if (string.IsNullOrEmpty(name) ||
-                            string.IsNullOrEmpty(id) ||
-                            id.EndsWith('…') ||
-                            id.EndsWith("...", StringComparison.Ordinal) ||
-                            id.Contains("truncated", StringComparison.OrdinalIgnoreCase))
-                        {
-                            continue;
-                        }
-
-                        list.Add(new SoftwareItem
-                        {
-                            Id = id.ToLowerInvariant(),
-                            Name = name,
-                            Publisher = "Repositório Oficial Winget",
-                            Category = "Winget Online",
-                            WingetId = id,
-                            Description = string.IsNullOrEmpty(version)
-                                ? "Pacote encontrado online no repositório global do Windows. Instalação silenciosa de 1 clique."
-                                : $"Pacote encontrado online no repositório global do Windows (Versão: {version}). Instalação silenciosa de 1 clique."
-                        });
-                    }
-                }
-                catch { }
-
-                return list;
-            });
         }
 
         public List<SoftwareItem> ParseWingetFile(string filePath)
@@ -932,7 +476,7 @@ namespace HardwareHub.Services
                             }
                         }
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 }
 
                 // 2. Se não encontrou itens como JSON (ou se for formato TXT / YAML / lista)
@@ -976,7 +520,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             return results;
         }

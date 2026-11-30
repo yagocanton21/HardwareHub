@@ -44,7 +44,7 @@ namespace HardwareHub.Services
                     };
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             // 2. Mapeamento de Letras de Unidades (C:, D:) via MSFT_Partition
             try
@@ -68,7 +68,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             // 3. API Avançada de Armazenamento do Windows (MSFT_PhysicalDisk & Confiabilidade)
             try
@@ -158,7 +158,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             // 4. S.M.A.R.T. nativo via root\wmi (MSStorageDriver_FailurePredict*)
             ReadNativeWmiSmart(results, pnpIds);
@@ -230,7 +230,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             return results.Values.OrderBy(x => x.Index).ToList();
         }
@@ -309,7 +309,7 @@ namespace HardwareHub.Services
                         }
                     }
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                 var thresholdsByDisk = new Dictionary<int, byte[]>();
                 try
@@ -326,7 +326,7 @@ namespace HardwareHub.Services
                         }
                     }
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                 using var dataSearcher = new ManagementObjectSearcher(
                     wmiScope,
@@ -485,7 +485,7 @@ namespace HardwareHub.Services
                                 }
                             }
                         }
-                        catch { }
+                        catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     }
                 }
 
@@ -554,7 +554,7 @@ namespace HardwareHub.Services
                     {
                         if (File.Exists(testFile)) File.Delete(testFile);
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
                     disk.IsTestingSpeed = false;
                 }

@@ -63,21 +63,21 @@ namespace HardwareHub.Services
         private static List<(Regex Pattern, string Replacement)> BuildSystemPatterns()
         {
             var tokens = new List<(string? Token, string Replacement)>();
-            try { tokens.Add((Environment.UserName, "[usuário]")); } catch { }
+            try { tokens.Add((Environment.UserName, "[usuário]")); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             try
             {
                 string profileName = Path.GetFileName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile).TrimEnd('\\'));
                 tokens.Add((profileName, "[usuário]"));
             }
-            catch { }
-            try { tokens.Add((Environment.MachineName, "[nome do PC]")); } catch { }
-            try { tokens.Add((Dns.GetHostName(), "[nome do PC]")); } catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
+            try { tokens.Add((Environment.MachineName, "[nome do PC]")); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
+            try { tokens.Add((Dns.GetHostName(), "[nome do PC]")); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             try
             {
                 if (!string.Equals(Environment.UserDomainName, Environment.MachineName, StringComparison.OrdinalIgnoreCase))
                     tokens.Add((Environment.UserDomainName, "[domínio]"));
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             return BuildPatterns(tokens);
         }

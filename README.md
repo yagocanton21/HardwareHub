@@ -1,57 +1,60 @@
-# ⚡ Hardware HUB • Monitor & Central de Aplicativos
+# Hardware HUB
 
-Aplicativo nativo para Windows construído em **C# .NET 9 (WPF)** com visual moderno baseado nas diretrizes do **Windows 11 Fluent Design**.
+Aplicativo para Windows 10 e 11 (x64), em C# e WPF sobre .NET 10, para monitorar o hardware, instalar programas e fazer manutenção do sistema. Requer execução como administrador.
 
----
+## Telas
 
-## 🎯 Recursos Implementados
+| Grupo | Telas |
+|---|---|
+| Início | Visão Geral, Pós-Formatação, Programas, Atualizar & Desinstalar |
+| Meu PC | Sensores & Hardware, Saúde dos Discos, Bateria, Rede & DNS, Drivers & Update, Windows 11 Check, Saúde & Relatório |
+| Sistema & Limpeza | Limpeza & Disco, Otimizações & Tweaks, Manutenção & Reparo, Inicialização, Backup p/ Formatar, Otimizar Discos, Pontos de Restauração |
+| Testes | Estresse & Bench (3D), Periféricos & Tela, Capacidade Falsa |
+| Outros | Novidades, Console / Logs |
 
-### 1. 📊 Painel de Controle (Dashboard) & Sensores
-* **Processador (CPU):** Nome completo do modelo, contagem de núcleos físicos e threads, porcentagem de uso em tempo real, frequência de clock (GHz) e temperatura (°C).
-* **Placa Gráfica (GPU):** Nome da GPU dedicada/integrada, utilização em tempo real (%), temperatura da GPU (°C) e quantidade de memória VRAM utilizada vs total.
-* **Memória RAM:** Capacidade total (GB), quantidade utilizada (GB), espaço livre e porcentagem de uso.
-* **Armazenamento:** Detecção dinâmica de todos os discos locais (C:, D:, etc.) com capacidade total, espaço livre e barra de ocupação.
-* **Identidade do Sistema:** Nome da máquina, versão do Windows e tempo de atividade contínuo (*Uptime*).
+A instalação de programas usa o `winget`. A leitura de temperaturas da CPU usa o driver PawnIO, instalado somente com a sua confirmação.
 
-### 2. 📦 Central de Programas (Instalador com 1 Clique)
-* Integração direta e silenciosa com o **`winget` (Windows Package Manager)**.
-* **Catálogo inicial de aplicativos populares:**
-  * **Navegadores:** Google Chrome, Mozilla Firefox, Brave Browser.
-  * **Desenvolvimento & TI:** Visual Studio Code, Git for Windows, Node.js (LTS), Microsoft PowerToys.
-  * **Jogos & Mídia:** Steam, Discord, Spotify, OBS Studio.
-  * **Utilitários:** 7-Zip, VLC Media Player, Notepad++.
-* **Detecção Automática:** Verifica no registro do Windows quais programas já estão instalados na sua máquina.
-* **Filtros e Busca:** Busca rápida por nome e filtragem por pílulas de categoria.
-* **Instalação Silenciosa:** Instala em segundo plano sem necessidade de avançar assistentes manuais.
+## Desenvolvimento
 
-### 3. 📋 Console & Logs
-* Terminal integrado que exibe o output em tempo real das instalações e eventos do sistema.
+Requisito: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
----
-
-## 🚀 Como Executar
-
-### Opção 1: Via atalho rápido
-Basta dar dois cliques no arquivo:
-```cmd
-run.bat
+```powershell
+dotnet build HardwareHub.slnx
+dotnet test HardwareHub.slnx
 ```
 
-### Opção 2: Pelo terminal
-```bash
-cd src/HardwareHub
-dotnet run
-```
+Para compilar e abrir o aplicativo, execute `run.bat`. O executável de depuração fica em `src/HardwareHub/bin/Debug/net10.0-windows/win-x64/HardwareHub.exe`.
 
-### Opção 3: Executável direto
-O arquivo compilado está localizado em:
-`src/HardwareHub/bin/Debug/net9.0-windows/HardwareHub.exe`
+Para gerar o executável portátil único, execute `build_portable.ps1`. A saída fica em `dist/HardwareHub_Portable/`.
 
----
+## Estrutura
 
-## 🛠️ Tecnologias Utilizadas
-* **.NET 9 SDK** (C# nativo para Windows)
-* **WPF + XAML** (Renderização acelerada por GPU DirectX)
-* **LibreHardwareMonitorLib (v0.9.6)** (Leitura de sensores de hardware e temperaturas)
-* **WPF-UI (v4.3.0)** (Controles Fluent Design do Windows 11)
-* **System.Management (WMI)** (Consultas de especificações de hardware)
+| Pasta | Conteúdo |
+|---|---|
+| `src/HardwareHub/Models` | Modelos de dados |
+| `src/HardwareHub/Services` | Acesso ao sistema, winget, sensores e atualização |
+| `src/HardwareHub/ViewModels` | Estado e comandos das telas |
+| `src/HardwareHub/Views` | Telas XAML |
+| `src/HardwareHub/Resources` | Catálogos JSON, ícones, tema e instalador do PawnIO |
+| `tests/HardwareHub.Tests` | Testes automatizados (xUnit) |
+
+## Logs
+
+Os logs ficam em `%LocalAppData%\HardwareHub\Logs`.
+
+## Publicar uma versão
+
+1. Atualize `Version`, `AssemblyVersion` e `FileVersion` no `HardwareHub.csproj`.
+2. Adicione a entrada da versão em `Resources/Data/novidades.json`.
+3. Faça o commit na `main`.
+4. Envie a tag correspondente: `git tag v1.0.30` e depois `git push origin v1.0.30`.
+
+A versão deve ser maior que a da última release publicada. Caso contrário, o atualizador não a oferece aos usuários.
+
+A assinatura do executável é opcional. Para ativá-la, configure os segredos `SIGN_PFX_BASE64` e `SIGN_PFX_PASSWORD` no repositório.
+
+## Principais dependências
+
+* LibreHardwareMonitorLib
+* WPF-UI
+* System.Management

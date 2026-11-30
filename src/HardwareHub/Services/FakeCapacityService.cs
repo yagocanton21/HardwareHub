@@ -65,8 +65,9 @@ namespace HardwareHub.Services
                 string? appRoot = Path.GetPathRoot(AppContext.BaseDirectory);
                 if (!string.IsNullOrEmpty(appRoot)) roots.Add(appRoot);
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             try
@@ -81,8 +82,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             try
@@ -123,8 +125,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return protectedSet;
@@ -180,8 +183,9 @@ namespace HardwareHub.Services
                                     }
                                 }
                             }
-                            catch
+                            catch (Exception swallowed)
                             {
+                                AppLog.Swallowed(swallowed);
                             }
                         }
 
@@ -200,8 +204,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return list.OrderBy(d => d.DiskNumber).ToList();
@@ -408,7 +413,7 @@ namespace HardwareHub.Services
                     if (originals[i] == null) continue;
                     try { dev.Write(points[i], originals[i], bs); } catch { allRestored = false; }
                 }
-                try { dev.Flush(); } catch { }
+                try { dev.Flush(); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 report.OriginalDataRestored = allRestored;
             }
 
@@ -563,7 +568,7 @@ namespace HardwareHub.Services
             }
             finally
             {
-                try { if (Directory.Exists(probeDir)) Directory.Delete(probeDir, recursive: true); } catch { }
+                try { if (Directory.Exists(probeDir)) Directory.Delete(probeDir, recursive: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 report.OriginalDataRestored = true;
             }
 

@@ -18,7 +18,6 @@ namespace HardwareHub.Services;
 /// </summary>
 public sealed class AppCatalogService
 {
-    private const string WingetMutexName = @"Local\HardwareHub-winget-instalacao";
     private const string EmbeddedCatalogResourceName = "HardwareHub.Resources.Data.posformatacao.json";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -28,7 +27,6 @@ public sealed class AppCatalogService
         AllowTrailingCommas = true
     };
 
-    private static readonly SemaphoreSlim WingetQueueSemaphore = new(1, 1);
     private static readonly SemaphoreSlim ShowConcurrencyGate = new(4, 4);
     private static readonly object SearchCacheLock = new();
     private static readonly TimeSpan SearchCacheTtl = TimeSpan.FromMinutes(10);
@@ -89,16 +87,6 @@ public sealed class AppCatalogService
         "Diagnóstico e disco" => "Diagnóstico",
         _ => category
     };
-
-    /// <summary>
-    /// Caminho oficial do alias do winget no perfil atual do usuario.
-    /// </summary>
-    public static string GetWingetExecutablePath()
-    {
-        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        string aliasPath = Path.Combine(localAppData, "Microsoft", "WindowsApps", "winget.exe");
-        return File.Exists(aliasPath) ? aliasPath : "winget.exe";
-    }
 
     /// <summary>
     /// Verifica se o winget oficial da Microsoft (DesktopAppInstaller) esta presente e funcional.
@@ -359,49 +347,22 @@ public sealed class AppCatalogService
         CancellationToken ct)
     {
         string args = BuildInstallArguments(program, locale, packageId);
-        string wingetExe = GetWingetExecutablePath();
+        string wingetExe = WingetCli.GetPath();
 
-        await WingetQueueSemaphore.WaitAsync(ct);
-        using Mutex? systemMutex = TryAcquireSystemMutex(statusProgress, logCallback);
-        try
+        using IDisposable wingetLock = await WingetCli.AcquireLockAsync(() =>
         {
-            bool runAsStandardUser = program.UserScope && IsCurrentProcessElevated();
-            logCallback?.Invoke($"[WINGET] Executando: winget {args}{(runAsStandardUser ? " (como usuário comum)" : "")}");
+            statusProgress?.Report("Aguardando outra instalação...");
+            logCallback?.Invoke("[FILA] Aguardando outra operação do Winget concluir...");
+        }, ct);
 
-            var (exitCode, output) = runAsStandardUser
-                ? await RunAsNonAdminAsync(wingetExe, args, statusProgress, ct)
-                : await RunProcessAsync(wingetExe, args, statusProgress, logCallback, ct);
+        bool runAsStandardUser = program.UserScope && IsCurrentProcessElevated();
+        logCallback?.Invoke($"[WINGET] Executando: winget {args}{(runAsStandardUser ? " (como usuário comum)" : "")}");
 
-            return TranslateExitCode(exitCode, output);
-        }
-        finally
-        {
-            try { systemMutex?.ReleaseMutex(); } catch { }
-            WingetQueueSemaphore.Release();
-        }
-    }
+        var (exitCode, output) = runAsStandardUser
+            ? await RunAsNonAdminAsync(wingetExe, args, statusProgress, ct)
+            : await RunProcessAsync(wingetExe, args, statusProgress, logCallback, ct);
 
-    private static Mutex? TryAcquireSystemMutex(IProgress<string>? statusProgress, Action<string>? logCallback)
-    {
-        try
-        {
-            var mutex = new Mutex(false, WingetMutexName);
-            if (!mutex.WaitOne(0))
-            {
-                statusProgress?.Report("Aguardando outra instalação...");
-                logCallback?.Invoke("[FILA] Aguardando outra instância do Winget concluir...");
-                mutex.WaitOne();
-            }
-            return mutex;
-        }
-        catch (AbandonedMutexException abandoned)
-        {
-            return abandoned.Mutex;
-        }
-        catch
-        {
-            return null;
-        }
+        return TranslateExitCode(exitCode, output);
     }
 
     private static bool IsCurrentProcessElevated()
@@ -546,8 +507,9 @@ public sealed class AppCatalogService
                 }
             }
         }
-        catch
+        catch (Exception swallowed)
         {
+            AppLog.Swallowed(swallowed);
         }
 
         return false;
@@ -809,7 +771,7 @@ public sealed class AppCatalogService
         string args = $"search --query \"{term}\" --source {source} --accept-source-agreements --disable-interactivity";
         try
         {
-            var (exitCode, output) = await RunProcessAsync(GetWingetExecutablePath(), args, null, null, ct);
+            var (exitCode, output) = await RunProcessAsync(WingetCli.GetPath(), args, null, null, ct);
             var list = ParseWingetSearchOutput(output, source);
             if (exitCode == unchecked((int)0x8A150014) || exitCode == 0 || list.Count > 0)
             {
@@ -971,7 +933,7 @@ public sealed class AppCatalogService
             }
 
             string args = $"show --id {id} -e --source {source} --locale pt-BR --accept-source-agreements --disable-interactivity";
-            var (_, output) = await RunProcessAsync(GetWingetExecutablePath(), args, null, null, ct);
+            var (_, output) = await RunProcessAsync(WingetCli.GetPath(), args, null, null, ct);
             var details = ParsePackageDetails(output, id, "pt-BR");
 
             if (details != null)
@@ -1195,80 +1157,21 @@ public sealed class AppCatalogService
         return 1;
     }
 
-    private static async Task<(int ExitCode, string Output)> RunProcessAsync(
+    private static Task<(int ExitCode, string Output)> RunProcessAsync(
         string exe,
         string args,
         IProgress<string>? progress,
         Action<string>? rawLogCallback,
-        CancellationToken ct)
-    {
-        var psi = new ProcessStartInfo(exe, args)
+        CancellationToken ct) =>
+        WingetCli.RunAsync(exe, args, line =>
         {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8
-        };
-
-        using Process proc = Process.Start(psi) ?? throw new InvalidOperationException("Não foi possível iniciar o winget.");
-        var fullOutput = new StringBuilder();
-        Task readOut = ReadStreamProgressAsync(proc.StandardOutput, fullOutput, progress, rawLogCallback, ct);
-        Task<string> readErr = proc.StandardError.ReadToEndAsync(ct);
-
-        try
-        {
-            await proc.WaitForExitAsync(ct);
-        }
-        catch (OperationCanceledException)
-        {
-            try { proc.Kill(entireProcessTree: true); } catch { }
-            throw;
-        }
-
-        await readOut;
-        fullOutput.Append(await readErr);
-        return (proc.ExitCode, fullOutput.ToString());
-    }
-
-    private static async Task ReadStreamProgressAsync(
-        StreamReader reader,
-        StringBuilder output,
-        IProgress<string>? progress,
-        Action<string>? rawLogCallback,
-        CancellationToken ct)
-    {
-        char[] buffer = new char[1024];
-        var currentLine = new StringBuilder();
-        int read;
-        while ((read = await reader.ReadAsync(buffer.AsMemory(), ct)) > 0)
-        {
-            for (int i = 0; i < read; i++)
+            rawLogCallback?.Invoke(line);
+            string? summary = SummarizeProgressLine(line);
+            if (summary != null)
             {
-                char ch = buffer[i];
-                output.Append(ch);
-                if (ch is '\n' or '\r')
-                {
-                    string line = currentLine.ToString();
-                    if (!string.IsNullOrWhiteSpace(line))
-                    {
-                        rawLogCallback?.Invoke(line.Trim());
-                        string? summary = SummarizeProgressLine(line);
-                        if (summary != null)
-                        {
-                            progress?.Report(summary);
-                        }
-                    }
-                    currentLine.Clear();
-                }
-                else
-                {
-                    currentLine.Append(ch);
-                }
+                progress?.Report(summary);
             }
-        }
-    }
+        }, ct);
 
     private static async Task<(int ExitCode, string Output)> RunAsNonAdminAsync(
         string exe,
@@ -1327,7 +1230,7 @@ public sealed class AppCatalogService
         {
             foreach (string file in new[] { cmdFile, outFile, codeFile })
             {
-                try { File.Delete(file); } catch { }
+                try { File.Delete(file); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
         }
     }
