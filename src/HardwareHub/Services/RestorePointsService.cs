@@ -111,8 +111,9 @@ namespace HardwareHub.Services
                     UseShellExecute = true
                 });
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
         }
 
@@ -134,8 +135,9 @@ namespace HardwareHub.Services
                             if (raw.Length > 0)
                                 dt = ManagementDateTimeConverter.ToDateTime(raw);
                         }
-                        catch
+                        catch (Exception swallowed)
                         {
+                            AppLog.Swallowed(swallowed);
                         }
 
                         list.Add(new RestorePointModel
@@ -186,8 +188,9 @@ namespace HardwareHub.Services
                                !items.Any(x => x.Contains("%3A", StringComparison.OrdinalIgnoreCase)));
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             long? used = null, alloc = null, max = null;
@@ -219,8 +222,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return new SystemProtectionStatus
@@ -257,7 +261,7 @@ namespace HardwareHub.Services
             psi.ArgumentList.Add($"$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop'; {script}");
 
             using var p = Process.Start(psi) ?? throw new InvalidOperationException("Não foi possível iniciar o PowerShell.");
-            using var reg = ct.Register(() => { try { p.Kill(entireProcessTree: true); } catch { } });
+            using var reg = ct.Register(() => { try { p.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
             var outTask = p.StandardOutput.ReadToEndAsync(ct);
             var errTask = p.StandardError.ReadToEndAsync(ct);
             await p.WaitForExitAsync(ct);

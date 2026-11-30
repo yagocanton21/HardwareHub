@@ -99,7 +99,7 @@ namespace HardwareHub.Services
                 var (exit, output) = await _runProcess(pnputil, $"/export-driver * \"{driversDir}\"", ct);
 
                 int exported = 0;
-                try { exported = Directory.EnumerateFiles(driversDir, "*.inf", SearchOption.AllDirectories).Count(); } catch { }
+                try { exported = Directory.EnumerateFiles(driversDir, "*.inf", SearchOption.AllDirectories).Count(); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 manifest.DriversCount = exported;
 
                 if (exported == 0)
@@ -140,7 +140,7 @@ namespace HardwareHub.Services
                     if (profiles.Count == 0)
                     {
                         manifest.WifiFolder = "";
-                        try { if (!Directory.EnumerateFileSystemEntries(wifiDir).Any()) Directory.Delete(wifiDir); } catch { }
+                        try { if (!Directory.EnumerateFileSystemEntries(wifiDir).Any()) Directory.Delete(wifiDir); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     }
                 }
             }
@@ -159,7 +159,7 @@ namespace HardwareHub.Services
             }
             else
             {
-                try { Directory.Delete(folder, recursive: true); } catch { }
+                try { Directory.Delete(folder, recursive: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             string summary = anythingSaved
@@ -334,8 +334,9 @@ namespace HardwareHub.Services
                     if (ssid.Length > 0)
                         result.Add((file, ssid));
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
             }
 
@@ -513,7 +514,7 @@ namespace HardwareHub.Services
                 StandardOutputEncoding = Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage)
             };
             using var proc = Process.Start(psi) ?? throw new InvalidOperationException($"Falha ao iniciar {exe}.");
-            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
+            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
             var stderrTask = proc.StandardError.ReadToEndAsync(CancellationToken.None);
             var stdout = await proc.StandardOutput.ReadToEndAsync(CancellationToken.None);
             await proc.WaitForExitAsync(ct);

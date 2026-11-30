@@ -66,11 +66,19 @@ namespace HardwareHub.Services
 
         public IReadOnlyList<CleanupRuleDef> Catalog { get; }
 
+        private readonly Func<CleanScanResult> _queryRecycleBin;
+        private readonly Func<string?, int> _emptyRecycleBin;
+
         public StorageCleanerService(
             IRegistryBackend? registry = null,
             IReadOnlyList<CleanupRuleDef>? customRules = null,
-            Func<bool>? updatePendingHook = null)
+            Func<bool>? updatePendingHook = null,
+            Func<CleanScanResult>? recycleBinQuery = null,
+            Func<string?, int>? recycleBinEmpty = null)
         {
+            _queryRecycleBin = recycleBinQuery ?? QueryRecycleBin;
+            // SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND
+            _emptyRecycleBin = recycleBinEmpty ?? (root => RunOnStaThread(() => SHEmptyRecycleBinW(nint.Zero, root, 0x7)));
             _registry = registry ?? new WindowsRegistryBackend();
             Catalog = customRules ?? LoadEmbeddedCleanupRules();
             _isUpdatePending = updatePendingHook ?? IsWindowsUpdatePending;
@@ -256,7 +264,7 @@ namespace HardwareHub.Services
                 if (File.Exists(root))
                 {
                     FileInfo? single = null;
-                    try { single = new FileInfo(root); } catch { }
+                    try { single = new FileInfo(root); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     if (single != null && IsOlderThan(single, target.IdadeMinimaHoras))
                         yield return single;
                     continue;
@@ -305,7 +313,7 @@ namespace HardwareHub.Services
         {
             if (rule.Especial == "lixeira")
             {
-                return QueryRecycleBin();
+                return _queryRecycleBin();
             }
 
             if (rule.Especial == "dism-componentes")
@@ -322,8 +330,9 @@ namespace HardwareHub.Services
                     bytes += file.Length;
                     count++;
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
             }
 
@@ -424,27 +433,22 @@ namespace HardwareHub.Services
                                 stoppedServices.Add(svc);
                             }
                         }
-                        catch { }
+                        catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     }
 
                     try
                     {
                         if (item.Definition.Especial == "lixeira")
                         {
-                            var before = QueryRecycleBin();
-                            int hr = SHEmptyRecycleBinW(nint.Zero, null, 0x00000001 | 0x00000002 | 0x00000004);
-                            if (hr == 0 || hr == unchecked((int)0x8000FFFF))
-                            {
-                                totalBytes += Math.Max(0, before.Bytes);
-                                totalFiles += before.FileCount;
-                                executed++;
-                                item.EstimatedBytes = 0;
-                                item.FileCount = 0;
-                            }
-                            else
-                            {
-                                errors.Add($"{item.Titulo}: código 0x{hr:X8}");
-                            }
+                            var (freedBytes, removed, problem) = EmptyRecycleBin();
+                            totalBytes += freedBytes;
+                            totalFiles += removed;
+                            if (problem == null) executed++;
+                            else errors.Add($"{item.Titulo}: {problem}");
+
+                            var left = _queryRecycleBin();
+                            item.EstimatedBytes = left.Bytes;
+                            item.FileCount = left.FileCount;
                             continue;
                         }
 
@@ -517,7 +521,7 @@ namespace HardwareHub.Services
                     {
                         foreach (var svc in stoppedServices)
                         {
-                            try { RunTool("net.exe", $"start \"{svc}\"", CancellationToken.None); } catch { }
+                            try { RunTool("net.exe", $"start \"{svc}\"", CancellationToken.None); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                         }
                     }
                 }
@@ -572,8 +576,9 @@ namespace HardwareHub.Services
                         if (File.GetAttributes(sub).HasFlag(FileAttributes.ReparsePoint)) continue;
                         DeleteEmptySubfolders(sub, removeSelf: true);
                     }
-                    catch
+                    catch (Exception swallowed)
                     {
+                        AppLog.Swallowed(swallowed);
                     }
                 }
 
@@ -582,9 +587,71 @@ namespace HardwareHub.Services
                     Directory.Delete(dir, false);
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
+        }
+
+        /// <summary>
+        /// Esvazia a Lixeira e confere o resultado: o código de retorno do Windows, sozinho,
+        /// não garante que os itens foram removidos.
+        /// </summary>
+        private (long FreedBytes, int Removed, string? Problem) EmptyRecycleBin()
+        {
+            var before = _queryRecycleBin();
+            if (before.Bytes >= 0 && before.FileCount == 0) return (0, 0, null);
+
+            int hr = _emptyRecycleBin(null);
+            var after = _queryRecycleBin();
+
+            // Se sobrou algo com a chamada geral, tenta unidade por unidade.
+            if (after.FileCount > 0)
+            {
+                foreach (var drive in DriveInfo.GetDrives())
+                {
+                    if (!drive.IsReady || drive.DriveType is not (DriveType.Fixed or DriveType.Removable)) continue;
+                    int driveResult = _emptyRecycleBin(drive.Name);
+                    AppLog.Info($"Lixeira {drive.Name}: código 0x{driveResult:X8}");
+                }
+                after = _queryRecycleBin();
+            }
+
+            AppLog.Info($"Lixeira: antes {before.FileCount} item(ns), depois {after.FileCount}; código 0x{hr:X8}");
+
+            if (before.Bytes < 0 || after.Bytes < 0)
+            {
+                return (0, 0, $"não foi possível conferir o resultado (código 0x{hr:X8}).");
+            }
+
+            long freed = Math.Max(0, before.Bytes - after.Bytes);
+            int removed = Math.Max(0, before.FileCount - after.FileCount);
+            string? problem = after.FileCount > 0
+                ? $"{after.FileCount:N0} item(ns) continuam na Lixeira (código 0x{hr:X8})."
+                : null;
+            return (freed, removed, problem);
+        }
+
+        /// <summary>As funções do shell exigem uma thread STA.</summary>
+        private static int RunOnStaThread(Func<int> action)
+        {
+            int result = 0;
+            Exception? failure = null;
+            var thread = new Thread(() =>
+            {
+                try { result = action(); }
+                catch (Exception ex) { failure = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            if (failure != null)
+            {
+                AppLog.Error("Falha ao esvaziar a Lixeira", failure);
+                return failure.HResult;
+            }
+            return result;
         }
 
         private static CleanScanResult QueryRecycleBin()
@@ -616,7 +683,7 @@ namespace HardwareHub.Services
                 };
                 using var proc = Process.Start(psi);
                 if (proc == null) return (-1, "Não foi possível iniciar o processo.");
-                using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
+                using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
                 string stdout = proc.StandardOutput.ReadToEnd();
                 string stderr = proc.StandardError.ReadToEnd();
                 proc.WaitForExit();
@@ -656,8 +723,9 @@ namespace HardwareHub.Services
                         list.Add((label, full));
                     }
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
             }
             return list;

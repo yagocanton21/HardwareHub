@@ -339,8 +339,9 @@ namespace HardwareHub.ViewModels
                 foreach (var d in DriveInfo.GetDrives().Where(d => d.IsReady && (d.DriveType == DriveType.Fixed || d.DriveType == DriveType.Removable)))
                     AvailableDrives.Add(d.RootDirectory.FullName);
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             if (AvailableDrives.Count == 0)
@@ -417,6 +418,7 @@ namespace HardwareHub.ViewModels
             var ct = BeginTask();
             IsBusyStorage = true;
             StorageStatusBanner = $"Executando limpeza em {selected.Count} item(ns)...";
+            _log($"[LIMPEZA] Itens selecionados: {string.Join(", ", selected.Select(i => i.Titulo))}.");
 
             try
             {
@@ -795,8 +797,9 @@ namespace HardwareHub.ViewModels
             {
                 Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true });
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
         }
 

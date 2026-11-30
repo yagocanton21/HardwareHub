@@ -78,7 +78,7 @@ namespace HardwareHub.Services
                 report.SystemLines.Insert(Math.Min(4, report.SystemLines.Count),
                     new PcInfoLine("Ativação", act ?? "Não foi possível verificar"));
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             return report;
         }
@@ -343,7 +343,7 @@ namespace HardwareHub.Services
                     report.MotherboardLines.Add(new PcInfoLine("Modo de inicialização", Convert.ToInt32(fw) == 2 ? "UEFI" : "Legado (BIOS)"));
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             report.MotherboardSummary = (manufacturer != "—" || model != "—")
                 ? $"{(manufacturer != "—" ? manufacturer + " " : "")}{(model != "—" ? model : "")}".Trim()
@@ -419,7 +419,7 @@ namespace HardwareHub.Services
                     maxArrayBytes += maxKb * 1024;
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             ulong installedBytes = report.RamModules.Aggregate(0UL, (acc, m) => acc + m.CapacityBytes);
             var (osTotal, osFree) = MemoryRamService.GetMemorySnapshot();
@@ -526,7 +526,7 @@ namespace HardwareHub.Services
                     if (parsed > 0) return parsed;
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return 0;
         }
 
@@ -563,7 +563,7 @@ namespace HardwareHub.Services
                         IsRemovable = drive.DriveType == DriveType.Removable || isUsb
                     });
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             report.Volumes.Sort((a, b) => string.Compare(a.DriveLetter, b.DriveLetter, StringComparison.OrdinalIgnoreCase));
@@ -602,7 +602,7 @@ namespace HardwareHub.Services
                         result[letter] = meta;
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return result;
         }
 

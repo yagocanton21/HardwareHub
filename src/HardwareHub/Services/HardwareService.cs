@@ -11,6 +11,11 @@ namespace HardwareHub.Services
         private Computer? _computer;
         private readonly PerformanceCounter? _cpuCounter;
         private bool _isComputerOpened = false;
+        private bool _disposed = false;
+
+        // A biblioteca de sensores não é thread-safe e mantém estado global (driver): todo acesso
+        // a _computer passa por este lock, compartilhado entre instâncias.
+        private static readonly object SensorLock = new();
 
         private string _cachedCpuName = "";
         private int _cachedCpuCores = 0;
@@ -21,6 +26,12 @@ namespace HardwareHub.Services
         private string _cachedOsName = "";
         private double _smoothedCpuTemp = 0;
         private static DateTime _systemBootTime = DateTime.Now - TimeSpan.FromMilliseconds(Environment.TickCount64);
+
+        /// <summary>
+        /// Desligado pelos testes: abrir e fechar a biblioteca nativa de sensores repetidas vezes
+        /// no mesmo processo corrompe a memória e derruba o host de teste.
+        /// </summary>
+        internal static bool NativeSensorsEnabled { get; set; } = true;
 
         public bool IsInitialized => _isComputerOpened;
         public bool HasRealCpuTemperature { get; private set; } = false;
@@ -57,25 +68,6 @@ namespace HardwareHub.Services
                 }
                 catch { return false; }
             }
-        }
-
-        public static void InstallPawnIO()
-        {
-            try
-            {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = SoftwareService.GetWingetPath(),
-                    Arguments = "install --id namazso.PawnIO -s winget -e --force --disable-interactivity --silent --accept-package-agreements --accept-source-agreements",
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    WindowStyle = ProcessWindowStyle.Hidden
-                };
-
-                using var proc = Process.Start(psi);
-                proc?.WaitForExit(60000); // aguarda até 60 segundos para concluir a instalação
-            }
-            catch { }
         }
 
         private class UpdateVisitor : IVisitor
@@ -132,43 +124,31 @@ namespace HardwareHub.Services
                 EnsureHwInfoBackendRunning();
 
                 // 3. Inicializa LibreHardwareMonitor para leitura de sensores em tempo real
-                try
-                {
-                    var comp = new Computer
-                    {
-                        IsCpuEnabled = true,
-                        IsGpuEnabled = true,
-                        IsMemoryEnabled = true,
-                        IsMotherboardEnabled = true,
-                        IsStorageEnabled = true,
-                        IsControllerEnabled = true
-                    };
-                    comp.Open();
-                    _computer = comp;
-                    _isComputerOpened = true;
-                }
-                catch (Exception ex)
-                {
-                    _isComputerOpened = false;
-                    try
-                    {
-                        File.AppendAllText("sensors.log", $"[LHM Open Error] {ex}\n");
-                    }
-                    catch { }
-                }
+                OpenSensors("LHM Open Error");
             });
         }
 
         public async Task ReinitializeSensorsAsync()
         {
-            await Task.Run(() =>
+            await Task.Run(() => OpenSensors("LHM Reopen Error"));
+        }
+
+        private void OpenSensors(string errorContext)
+        {
+            lock (SensorLock)
             {
+                if (_disposed || !NativeSensorsEnabled) return;
+
                 try
                 {
+                    _isComputerOpened = false;
                     _smoothedCpuTemp = 0;
                     _computer?.Close();
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    AppLog.Swallowed(ex);
+                }
 
                 try
                 {
@@ -187,14 +167,9 @@ namespace HardwareHub.Services
                 }
                 catch (Exception ex)
                 {
-                    _isComputerOpened = false;
-                    try
-                    {
-                        File.AppendAllText("sensors.log", $"[LHM Reopen Error] {ex}\n");
-                    }
-                    catch { }
+                    AppLog.Error(errorContext, ex);
                 }
-            });
+            }
         }
 
         private void LoadStaticHardwareInfo()
@@ -215,7 +190,7 @@ namespace HardwareHub.Services
                             break;
                         }
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 },
                 () =>
                 {
@@ -239,7 +214,7 @@ namespace HardwareHub.Services
                             }
                         }
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 },
                 () =>
                 {
@@ -254,7 +229,7 @@ namespace HardwareHub.Services
                             }
                         }
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 },
                 () =>
                 {
@@ -270,16 +245,24 @@ namespace HardwareHub.Services
                                 {
                                     _systemBootTime = ManagementDateTimeConverter.ToDateTime(obj["LastBootUpTime"].ToString());
                                 }
-                                catch { }
+                                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                             }
                         }
                     }
-                    catch { }
+                    catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 }
             );
         }
 
         public (CpuMetrics Cpu, GpuMetrics Gpu, RamMetrics Ram, List<DiskMetrics> Disks, SystemOverview System) GetCurrentMetrics()
+        {
+            lock (SensorLock)
+            {
+                return ReadMetrics();
+            }
+        }
+
+        private (CpuMetrics Cpu, GpuMetrics Gpu, RamMetrics Ram, List<DiskMetrics> Disks, SystemOverview System) ReadMetrics()
         {
             HasRealCpuTemperature = false;
 
@@ -350,7 +333,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             // 2. Leitura com LibreHardwareMonitor
             if (_isComputerOpened && _computer != null)
@@ -538,11 +521,7 @@ namespace HardwareHub.Services
                 }
                 catch (Exception ex)
                 {
-                    try
-                    {
-                        File.AppendAllText("sensors.log", $"[Sensor Update Error] {ex}\n");
-                    }
-                    catch { }
+                    AppLog.Swallowed(ex);
                 }
             }
 
@@ -557,7 +536,7 @@ namespace HardwareHub.Services
                         cpu.UsagePercentage = Math.Min(100.0, Math.Max(0.0, (double)val));
                     }
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             // Fallback de Memória RAM via WMI
@@ -576,7 +555,7 @@ namespace HardwareHub.Services
                         }
                     }
                 }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             // Discos de Armazenamento
@@ -599,7 +578,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             // Visão Geral do Sistema
             var system = new SystemOverview
@@ -625,6 +604,14 @@ namespace HardwareHub.Services
         }
 
         public void EnrichDisksWithSensors(IEnumerable<DiskHealthInfo> disks)
+        {
+            lock (SensorLock)
+            {
+                EnrichDisks(disks);
+            }
+        }
+
+        private void EnrichDisks(IEnumerable<DiskHealthInfo> disks)
         {
             if (_computer == null || !_isComputerOpened) return;
             try
@@ -728,12 +715,12 @@ namespace HardwareHub.Services
                                     }
                                 }
                             }
-                            catch { }
+                            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                         }
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         private void EnsureHwInfoBackendRunning()
@@ -777,21 +764,31 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         public void Dispose()
         {
-            try
+            lock (SensorLock)
             {
-                _computer?.Close();
-                _cpuCounter?.Dispose();
-                if (_hwInfoProcess != null && !_hwInfoProcess.HasExited)
+                if (_disposed) return;
+                _disposed = true;
+                _isComputerOpened = false;
+
+                try
                 {
-                    _hwInfoProcess.Kill();
+                    _computer?.Close();
+                    _cpuCounter?.Dispose();
+                    if (_hwInfoProcess != null && !_hwInfoProcess.HasExited)
+                    {
+                        _hwInfoProcess.Kill();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Swallowed(ex);
                 }
             }
-            catch { }
         }
     }
 }

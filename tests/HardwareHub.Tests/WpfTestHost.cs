@@ -16,6 +16,11 @@ namespace HardwareHub.Tests
                 {
                     var app = new HardwareHub.App();
                     app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                    // App.InitializeComponent abriria a janela principal (StartupUri); só o tema é necessário.
+                    app.Resources.MergedDictionaries.Add(new ResourceDictionary
+                    {
+                        Source = new Uri("pack://application:,,,/HardwareHub;component/Resources/Theme.xaml")
+                    });
                 }
                 dispatcher = Dispatcher.CurrentDispatcher;
                 ready.Set();

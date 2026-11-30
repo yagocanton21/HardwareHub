@@ -12,8 +12,8 @@
         Height="700" Width="1080"
         MinHeight="600" MinWidth="920"
         WindowStartupLocation="CenterScreen"
-        Background="#18181B"
-        Foreground="#F4F4F5"
+        Background="{StaticResource Brush.Zinc900}"
+        Foreground="{StaticResource Brush.Zinc100}"
         FontFamily="Segoe UI Variable Text, Segoe UI, sans-serif">
 
     <Window.DataContext>
@@ -26,7 +26,7 @@
         <!-- Estilo base para botões da barra lateral -->
         <Style x:Key="NavButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#A1A1AA" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Zinc400}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Padding" Value="10,7" />
@@ -40,20 +40,20 @@
                                 CornerRadius="8" Margin="0,1.5">
                             <Grid>
                                 <Border x:Name="ActiveBar" Width="3" Height="16" CornerRadius="2"
-                                        Background="#818CF8" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        Background="{StaticResource Brush.Indigo400}" HorizontalAlignment="Left" VerticalAlignment="Center"
                                         Margin="3,0,0,0" Visibility="Collapsed" />
                                 <ContentPresenter Margin="{TemplateBinding Padding}" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#202026" />
-                                <Setter Property="Foreground" Value="#FAFAFA" />
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource Brush.Hex202026}" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Zinc50}" />
                             </Trigger>
                             <Trigger Property="Tag" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#1E2336" />
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource Brush.Hex1E2336}" />
                                 <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.White}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -64,17 +64,8 @@
         <Style x:Key="NavCategoryHeaderStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="#71717A" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Zinc500}" />
             <Setter Property="Margin" Value="10,12,0,4" />
-        </Style>
-
-        <!-- Estilo para Cartões de Métricas -->
-        <Style x:Key="MetricCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="#202023" />
-            <Setter Property="BorderBrush" Value="#2E2E33" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="14" />
         </Style>
     </Window.Resources>
 
@@ -85,7 +76,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ================= BARRA LATERAL (SIDEBAR) ================= -->
-        <Border Grid.Column="0" Background="#121214" BorderBrush="#27272A" BorderThickness="0,0,1,0">
+        <Border Grid.Column="0" Background="{StaticResource Brush.Hex121214}" BorderBrush="{StaticResource Brush.Zinc800}" BorderThickness="0,0,1,0">
             <Grid Margin="12,14,10,12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -98,11 +89,11 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Image Source="Hardware_HUB.png" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="HARDWARE" FontSize="11" FontWeight="Bold" Foreground="#818CF8" />
-                            <TextBlock Text="HUB" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,-2,0,0" />
+                            <TextBlock Text="HARDWARE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Indigo400}" />
+                            <TextBlock Text="HUB" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Brush.White}" Margin="0,-2,0,0" />
                         </StackPanel>
                     </StackPanel>
-                    <TextBlock Text="Monitor &amp; Central de Apps" FontSize="11" Foreground="#71717A" Margin="0,6,0,0" />
+                    <TextBlock Text="Monitor &amp; Central de Apps" FontSize="11" Foreground="{StaticResource Brush.Zinc500}" Margin="0,6,0,0" />
                 </StackPanel>
 
                 <!-- Menu de Navegação (categorizado e rolável) -->
@@ -111,7 +102,7 @@
                               Margin="0,0,0,8" Padding="0,0,4,0">
                     <StackPanel>
                         <!-- Topo / Início -->
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDashboardActive}"
+                        <Button AutomationProperties.Name="Visão Geral" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDashboardActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Dashboard">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🏠" FontSize="15" Margin="2,0,11,0" />
@@ -119,7 +110,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsPostFormatActive}"
+                        <Button AutomationProperties.Name="Pós-Formatação" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsPostFormatActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="PostFormat">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🚀" FontSize="15" Margin="2,0,11,0" />
@@ -127,7 +118,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsAppsActive}"
+                        <Button AutomationProperties.Name="Programas" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsAppsActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Apps">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="📦" FontSize="15" Margin="2,0,11,0" />
@@ -135,7 +126,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsProgramsManagerActive}"
+                        <Button AutomationProperties.Name="Atualizar &amp; Desinstalar" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsProgramsManagerActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="ProgramsManager">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🔄" FontSize="15" Margin="2,0,11,0" />
@@ -146,7 +137,7 @@
                         <!-- MEU PC -->
                         <TextBlock Style="{StaticResource NavCategoryHeaderStyle}" Text="MEU PC" />
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsHardwareActive}"
+                        <Button AutomationProperties.Name="Sensores &amp; Hardware" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsHardwareActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Hardware">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⚡" FontSize="15" Margin="2,0,11,0" />
@@ -154,7 +145,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDisksActive}"
+                        <Button AutomationProperties.Name="Saúde dos Discos" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDisksActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Disks">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="💾" FontSize="15" Margin="2,0,11,0" />
@@ -162,7 +153,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsBatteryNavActive}"
+                        <Button AutomationProperties.Name="Bateria" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsBatteryNavActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Diagnostics">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🔋" FontSize="15" Margin="2,0,11,0" />
@@ -170,7 +161,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsNetworkOptimizerActive}"
+                        <Button AutomationProperties.Name="Rede &amp; DNS" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsNetworkOptimizerActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="NetworkOptimizer">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🌐" FontSize="15" Margin="2,0,11,0" />
@@ -178,7 +169,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDriversUpdateActive}"
+                        <Button AutomationProperties.Name="Drivers &amp; Update" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDriversUpdateActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="DriversUpdate">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🧩" FontSize="15" Margin="2,0,11,0" />
@@ -186,18 +177,18 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsWindows11Active}"
+                        <Button AutomationProperties.Name="Windows 11 Check" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsWindows11Active}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Windows11">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🪟" FontSize="15" Margin="2,0,11,0" />
+                                <TextBlock Text="💻" FontSize="15" Margin="2,0,11,0" />
                                 <TextBlock Text="Windows 11 Check" />
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsHealthReportActive}"
+                        <Button AutomationProperties.Name="Saúde &amp; Relatório" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsHealthReportActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="HealthReport">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="🩺" FontSize="15" Margin="2,0,11,0" />
+                                <TextBlock Text="📊" FontSize="15" Margin="2,0,11,0" />
                                 <TextBlock Text="Saúde &amp; Relatório" />
                             </StackPanel>
                         </Button>
@@ -205,7 +196,7 @@
                         <!-- SISTEMA & LIMPEZA -->
                         <TextBlock Style="{StaticResource NavCategoryHeaderStyle}" Text="SISTEMA &amp; LIMPEZA" />
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsStorageToolsActive}"
+                        <Button AutomationProperties.Name="Limpeza &amp; Disco" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsStorageToolsActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="StorageTools">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🧹" FontSize="15" Margin="2,0,11,0" />
@@ -213,7 +204,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsOptimizationActive}"
+                        <Button AutomationProperties.Name="Otimizações &amp; Tweaks" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsOptimizationActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Optimization">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⚙️" FontSize="15" Margin="2,0,11,0" />
@@ -221,7 +212,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsMaintenanceActive}"
+                        <Button AutomationProperties.Name="Manutenção &amp; Reparo" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsMaintenanceActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Maintenance">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🛠️" FontSize="15" Margin="2,0,11,0" />
@@ -229,7 +220,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsStartupManagerActive}"
+                        <Button AutomationProperties.Name="Inicialização" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsStartupManagerActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="StartupManager">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🚦" FontSize="15" Margin="2,0,11,0" />
@@ -237,7 +228,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsFormatBackupActive}"
+                        <Button AutomationProperties.Name="Backup p/ Formatar" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsFormatBackupActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="FormatBackup">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="💾" FontSize="15" Margin="2,0,11,0" />
@@ -245,7 +236,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDiskOptimizationActive}"
+                        <Button AutomationProperties.Name="Otimizar Discos" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsDiskOptimizationActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="DiskOptimization">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⚡" FontSize="15" Margin="2,0,11,0" />
@@ -253,7 +244,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsRestorePointsActive}"
+                        <Button AutomationProperties.Name="Pontos de Restauração" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsRestorePointsActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="RestorePoints">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⏪" FontSize="15" Margin="2,0,11,0" />
@@ -264,7 +255,7 @@
                         <!-- TESTES & LOGS -->
                         <TextBlock Style="{StaticResource NavCategoryHeaderStyle}" Text="TESTES" />
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsStressTestActive}"
+                        <Button AutomationProperties.Name="Estresse &amp; Bench (3D)" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsStressTestActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="StressTest">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🔥" FontSize="15" Margin="2,0,11,0" />
@@ -272,7 +263,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsPeripheralsNavActive}"
+                        <Button AutomationProperties.Name="Periféricos &amp; Tela" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsPeripheralsNavActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Diagnostics:Peripherals">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⌨" FontSize="15" Margin="2,0,11,0" />
@@ -280,7 +271,7 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsFakeCapacityActive}"
+                        <Button AutomationProperties.Name="Capacidade Falsa" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsFakeCapacityActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="FakeCapacity">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="🔌" FontSize="15" Margin="2,0,11,0" />
@@ -288,14 +279,14 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsWhatsNewActive}"
+                        <Button AutomationProperties.Name="Novidades" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsWhatsNewActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="WhatsNew">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="✨" FontSize="15" Margin="2,0,11,0" />
                                 <TextBlock Text="Novidades" />
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource NavButtonStyle}" Tag="{Binding IsSettingsActive}"
+                        <Button AutomationProperties.Name="Console / Logs" Style="{StaticResource NavButtonStyle}" Tag="{Binding IsSettingsActive}"
                                 Command="{Binding NavigateCommand}" CommandParameter="Settings">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="📋" FontSize="15" Margin="2,0,11,0" />
@@ -306,28 +297,28 @@
                 </ScrollViewer>
 
                 <!-- Card de Informações do Sistema no rodapé da sidebar -->
-                <Border Grid.Row="2" Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="10" Padding="12">
+                <Border Grid.Row="2" Background="{StaticResource Brush.Zinc900}" BorderBrush="{StaticResource Brush.Zinc800}" BorderThickness="1" CornerRadius="10" Padding="12">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                             <TextBlock Text="💻" Margin="0,0,6,0" />
-                            <TextBlock Text="{Binding SystemInfo.MachineName}" FontWeight="SemiBold" Foreground="#E4E4E7" FontSize="12" />
+                            <TextBlock Text="{Binding SystemInfo.MachineName}" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc200}" FontSize="12" />
                         </StackPanel>
-                        <TextBlock Text="{Binding SystemInfo.OsName}" Foreground="#71717A" FontSize="11" TextTrimming="CharacterEllipsis" />
-                        <Border Height="1" Background="#27272A" Margin="0,8,0,8" />
+                        <TextBlock Text="{Binding SystemInfo.OsName}" Foreground="{StaticResource Brush.Zinc500}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                        <Border Height="1" Background="{StaticResource Brush.Zinc800}" Margin="0,8,0,8" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Tempo de atividade (Uptime):" Foreground="#71717A" FontSize="10" />
+                                <TextBlock Text="Tempo de atividade (Uptime):" Foreground="{StaticResource Brush.Zinc500}" FontSize="10" />
                                 <TextBlock Text="{Binding SystemInfo.FormattedUptime}" ToolTip="{Binding SystemInfo.TaskMgrUptime}"
-                                           Foreground="#818CF8" FontSize="12" FontWeight="Bold" Margin="0,3,0,0" />
+                                           Foreground="{StaticResource Brush.Indigo400}" FontSize="12" FontWeight="Bold" Margin="0,3,0,0" />
                             </StackPanel>
-                            <Button Grid.Column="1" Command="{Binding OpenWhatsNewCommand}"
+                            <Button AutomationProperties.Name="{Binding CurrentVersionLabel}" Grid.Column="1" Command="{Binding OpenWhatsNewCommand}"
                                     ToolTip="Ver novidades da versão" Cursor="Hand"
-                                    Background="#27272A" BorderBrush="#3F3F46" BorderThickness="1"
-                                    Foreground="#C7D2FE" FontSize="10" FontWeight="Bold"
+                                    Background="{StaticResource Brush.Zinc800}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
+                                    Foreground="{StaticResource Brush.Indigo200}" FontSize="10" FontWeight="Bold"
                                     Padding="7,3" VerticalAlignment="Bottom">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -348,701 +339,16 @@
         <Grid Grid.Column="1" Margin="22,14,22,14">
 
             <!-- ================= TELA 1: VISÃO GERAL (DASHBOARD) ================= -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding IsDashboardActive, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <!-- Header -->
-                    <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="Painel de Controle" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" />
-                        <TextBlock Text="Monitoramento de telemetria em tempo real e atalhos rápidos" FontSize="12" Foreground="#A1A1AA" Margin="0,2,0,0" />
-                    </StackPanel>
-
-                    <!-- Banner de Atualização Automática Disponível -->
-                    <Border Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}"
-                            Background="#1E1B4B" BorderBrush="#6366F1" BorderThickness="1" CornerRadius="10"
-                            Padding="16,12" Margin="0,0,0,16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🚀 Nova versão disponível!" FontWeight="Bold" Foreground="#818CF8" FontSize="14" />
-                                    <Border Background="#312E81" CornerRadius="4" Padding="6,2" Margin="8,0,0,0">
-                                        <TextBlock Text="{Binding LatestVersionText}" FontSize="11" Foreground="#C7D2FE" FontWeight="Bold" />
-                                    </Border>
-                                </StackPanel>
-                                <TextBlock Text="{Binding UpdateChangelogSummary}" Foreground="#A5B4FC" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
-                                <ProgressBar Value="{Binding UpdateDownloadProgress}" Maximum="100" Height="4" Margin="0,8,0,0"
-                                             Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVis}}"
-                                             Foreground="#818CF8" Background="#312E81" BorderThickness="0" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                                <Button Command="{Binding OpenWhatsNewCommand}"
-                                        Background="#312E81" Foreground="#E0E7FF" FontWeight="SemiBold" FontSize="12"
-                                        Padding="12,8" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Margin="0,0,8,0"
-                                        ToolTip="Ver lista completa de novidades e correções antes de atualizar">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                <ContentPresenter />
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                    <TextBlock Text="📋 Ver novidades" />
-                                </Button>
-                                <Button Command="{Binding ApplyUpdateCommand}" IsEnabled="{Binding CanApplyUpdate}"
-                                        Background="#4F46E5" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12"
-                                        Padding="16,8" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                <ContentPresenter />
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                    <TextBlock Text="{Binding UpdateButtonText}" />
-                                </Button>
-                            </StackPanel>
-                            <Button Grid.Column="2" Command="{Binding DismissUpdateBannerCommand}"
-                                    Background="Transparent" BorderThickness="0"
-                                    Foreground="#A5B4FC" FontSize="14" Cursor="Hand"
-                                    Padding="8,6" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="Dispensar aviso">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                                <TextBlock Text="✕" />
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <!-- Grade de Cartões de Destaque -->
-                    <Grid Margin="0,0,0,18">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <!-- Cartão CPU -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource MetricCardStyle}" Margin="0,0,8,12">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Background="#312E81" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
-                                        <TextBlock Text="🔥" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="PROCESSADOR (CPU)" FontSize="11" FontWeight="Bold" Foreground="#818CF8" />
-                                        <TextBlock Text="{Binding Cpu.Name}" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <Grid Grid.Row="1" Margin="0,8,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Uso" FontSize="11" Foreground="#A1A1AA" />
-                                        <TextBlock Text="{Binding Cpu.FormattedUsage}" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Temperatura" FontSize="11" Foreground="#A1A1AA" />
-                                        <TextBlock Text="{Binding Cpu.FormattedTemperature}" FontSize="24" FontWeight="Bold" Foreground="#F97316" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <ProgressBar Grid.Row="2" Value="{Binding Cpu.UsagePercentage}" Maximum="100" Height="6" Margin="0,8,0,4"
-                                             Foreground="#6366F1" Background="#27272A" BorderThickness="0" />
-
-                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0"
-                                            ToolTip="{Binding Cpu.ClockTooltip}" Cursor="Help">
-                                    <TextBlock Text="Clock: " FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Cpu.FormattedClock}" FontSize="11" Foreground="#A1A1AA" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!-- Cartão GPU -->
-                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource MetricCardStyle}" Margin="10,0,0,14">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Background="#065F46" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
-                                        <TextBlock Text="🎮" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="PLACA DE VÍDEO (GPU)" FontSize="11" FontWeight="Bold" Foreground="#34D399" />
-                                        <TextBlock Text="{Binding Gpu.Name}" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <Grid Grid.Row="1" Margin="0,8,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Uso" FontSize="11" Foreground="#A1A1AA" />
-                                        <TextBlock Text="{Binding Gpu.FormattedUsage}" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Temperatura" FontSize="11" Foreground="#A1A1AA" />
-                                        <TextBlock Text="{Binding Gpu.FormattedTemperature}" FontSize="24" FontWeight="Bold" Foreground="#10B981" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <ProgressBar Grid.Row="2" Value="{Binding Gpu.UsagePercentage}" Maximum="100" Height="6" Margin="0,8,0,4"
-                                             Foreground="#10B981" Background="#27272A" BorderThickness="0" />
-
-                                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
-                                    <TextBlock Text="VRAM: " FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Gpu.FormattedVram}" FontSize="11" Foreground="#A1A1AA" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-
-                        <!-- Cartão Memória RAM -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource MetricCardStyle}" Margin="0,0,10,0">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <Border Background="#831843" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
-                                        <TextBlock Text="⚡" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="MEMÓRIA RAM" FontSize="11" FontWeight="Bold" Foreground="#F472B6" />
-                                        <TextBlock Text="Memória do Sistema" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <Grid Grid.Row="1" Margin="0,8,0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Uso" FontSize="11" Foreground="#A1A1AA" />
-                                        <TextBlock Text="{Binding Ram.FormattedUsage}" FontSize="24" FontWeight="Bold" Foreground="#FFFFFF" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Capacidade" FontSize="11" Foreground="#A1A1AA" />
-                                        <TextBlock Text="{Binding Ram.FormattedCapacity}" FontSize="15" FontWeight="SemiBold" Foreground="#E4E4E7" Margin="0,6,0,0" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <ProgressBar Grid.Row="2" Value="{Binding Ram.UsagePercentage}" Maximum="100" Height="6" Margin="0,8,0,4"
-                                             Foreground="#EC4899" Background="#27272A" BorderThickness="0" />
-
-                                <Grid Grid.Row="3" Margin="0,4,0,0">
-                                    <Button Command="{Binding TrimRamQuickCommand}" HorizontalAlignment="Left"
-                                            Background="#27272A" Foreground="#F472B6" FontWeight="SemiBold" FontSize="11"
-                                            Padding="8,3" BorderThickness="0" Cursor="Hand"
-                                            ToolTip="Reduz o working set ocioso dos processos em segundo plano (EmptyWorkingSet)">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                        <TextBlock Text="🧹 Liberar RAM" />
-                                    </Button>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="Livre: " FontSize="11" Foreground="#71717A" />
-                                        <TextBlock Text="{Binding Ram.FreeGb, StringFormat={}{0:F1} GB}" FontSize="11" Foreground="#A1A1AA" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                </Grid>
-                            </Grid>
-                        </Border>
-
-                        <!-- Cartão Armazenamento Rápido -->
-                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource MetricCardStyle}" Margin="10,0,0,0">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Border Background="#1E3A8A" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
-                                        <TextBlock Text="💾" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="DISCOS DE ARMAZENAMENTO" FontSize="11" FontWeight="Bold" Foreground="#60A5FA" />
-                                        <TextBlock Text="Unidades Locais" FontSize="13" FontWeight="SemiBold" Foreground="#F4F4F5" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <ItemsControl Grid.Row="1" ItemsSource="{Binding Disks}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Margin="0,4">
-                                                <Grid>
-                                                    <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="SemiBold" Foreground="#E4E4E7" />
-                                                    <TextBlock Text="{Binding FormattedSpace}" FontSize="11" Foreground="#71717A" HorizontalAlignment="Right" />
-                                                </Grid>
-                                                <ProgressBar Value="{Binding UsagePercentage}" Maximum="100" Height="5" Margin="0,4,0,0"
-                                                             Foreground="#3B82F6" Background="#27272A" BorderThickness="0" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-                    <!-- Banner Informativo de Driver de Sensores (PawnIO) -->
-                    <Border Background="#1C1917" BorderBrush="#EAB308" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,14"
-                            Visibility="{Binding IsPawnIOMissing, Converter={StaticResource BoolToVis}}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Text="⚡ Desbloquear Sensores Térmicos (Driver PawnIO)" FontSize="13" FontWeight="Bold" Foreground="#FACC15" />
-                                <TextBlock Text="Os sensores térmicos da CPU não foram detectados. Instale o driver assinado PawnIO para tentar desbloqueá-los."
-                                           FontSize="11" Foreground="#A1A1AA" Margin="0,2,0,0" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <Button Grid.Column="1" Command="{Binding InstallPawnIOCommand}"
-                                    IsEnabled="{Binding CanInstallPawn}"
-                                    Background="#CA8A04" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11"
-                                    Padding="14,7" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Margin="0,0,8,0">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                                <TextBlock Text="{Binding PawnButtonText}" />
-                            </Button>
-                            <Button Grid.Column="2" Command="{Binding DismissPawnBannerCommand}"
-                                    Background="Transparent" Foreground="#71717A" FontWeight="Bold" FontSize="13"
-                                    Padding="8,5" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"
-                                    ToolTip="Dispensar aviso">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                                <TextBlock Text="✕" />
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <!-- Banner de Ação Rápida para o Downloader -->
-                    <Border Background="#27272A" BorderBrush="#3F3F46" BorderThickness="1" CornerRadius="12" Padding="20">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
-                                <TextBlock Text="Instalador Automático de Programas" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" />
-                                <TextBlock Text="Baixe navegadores, Discord, Steam, VS Code e ferramentas essenciais com 1 clique usando o catálogo do winget."
-                                           FontSize="13" Foreground="#A1A1AA" Margin="0,4,0,0" TextWrapping="Wrap" />
-                            </StackPanel>
-                            <Button Grid.Column="1" Command="{Binding NavigateCommand}" CommandParameter="Apps"
-                                    Background="#6366F1" Foreground="#FFFFFF" FontWeight="Bold" FontSize="13"
-                                    Padding="18,10" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Button.Template>
-                                <TextBlock Text="Abrir Catálogo de Apps ➔" />
-                            </Button>
-                        </Grid>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+            <views:DashboardView Visibility="{Binding IsDashboardActive, Converter={StaticResource BoolToVis}}" />
 
             <!-- ================= TELA 2: SENSORES & HARDWARE DETALHADO ================= -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding IsHardwareActive, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <TextBlock Text="Sensores &amp; Telemetria do Sistema" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" />
-                    <TextBlock Text="Leitura contínua de frequências, temperaturas e utilização dos componentes" FontSize="13" Foreground="#A1A1AA" Margin="0,4,0,20" />
-
-                    <!-- Detalhes do Processador -->
-                    <Border Style="{StaticResource MetricCardStyle}" Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="PROCESSADOR DETALHADO" FontSize="12" FontWeight="Bold" Foreground="#818CF8" Margin="0,0,0,12" />
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Modelo" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Cpu.Name}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Núcleos / Threads" FontSize="11" Foreground="#71717A" />
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Cpu.Cores}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        <TextBlock Text="C / " FontSize="13" Foreground="#71717A" />
-                                        <TextBlock Text="{Binding Cpu.Threads}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
-                                        <TextBlock Text="T" FontSize="13" Foreground="#71717A" />
-                                    </StackPanel>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Temperatura da CPU" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Cpu.FormattedTemperature}" FontSize="16" FontWeight="Bold" Foreground="#F97316" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="3">
-                                    <TextBlock Text="Carga Atual" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Cpu.FormattedUsage}" FontSize="16" FontWeight="Bold" Foreground="#818CF8" />
-                                </StackPanel>
-                            </Grid>
-                            <ProgressBar Value="{Binding Cpu.UsagePercentage}" Maximum="100" Height="8" Foreground="#6366F1" Background="#27272A" BorderThickness="0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Detalhes da Placa de Vídeo -->
-                    <Border Style="{StaticResource MetricCardStyle}" Margin="0,0,0,16">
-                        <StackPanel>
-                            <TextBlock Text="PLACA GRÁFICA DETALHADA" FontSize="12" FontWeight="Bold" Foreground="#34D399" Margin="0,0,0,12" />
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Modelo da GPU" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Gpu.Name}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Uso do Chip" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Gpu.FormattedUsage}" FontSize="16" FontWeight="Bold" Foreground="#34D399" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Temperatura da GPU" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Gpu.FormattedTemperature}" FontSize="16" FontWeight="Bold" Foreground="#10B981" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="3">
-                                    <TextBlock Text="Memória VRAM" FontSize="11" Foreground="#71717A" />
-                                    <TextBlock Text="{Binding Gpu.FormattedVram}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" />
-                                </StackPanel>
-                            </Grid>
-                            <ProgressBar Value="{Binding Gpu.UsagePercentage}" Maximum="100" Height="8" Foreground="#10B981" Background="#27272A" BorderThickness="0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Detalhes das Unidades de Disco -->
-                    <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="ARMAZENAMENTO &amp; VOLUMES" FontSize="12" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,12" />
-                            <ItemsControl ItemsSource="{Binding Disks}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="200" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="150" />
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0">
-                                                    <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#FFFFFF" FontSize="13" />
-                                                    <TextBlock Text="{Binding DriveLetter, StringFormat={}Montado em {0}}" FontSize="11" Foreground="#71717A" />
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
-                                                    <ProgressBar Value="{Binding UsagePercentage}" Maximum="100" Height="8" Foreground="#3B82F6" Background="#27272A" BorderThickness="0" />
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding UsagePercentage, StringFormat={}{0:F0}% em uso}" FontWeight="Bold" Foreground="#E4E4E7" FontSize="12" HorizontalAlignment="Right" />
-                                                    <TextBlock Text="{Binding FreeGb, StringFormat={}{0:F0} GB livres}" FontSize="11" Foreground="#71717A" HorizontalAlignment="Right" />
-                                                </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+            <views:HardwareView Visibility="{Binding IsHardwareActive, Converter={StaticResource BoolToVis}}" />
 
             <!-- ================= TELA 3: SAÚDE & DIAGNÓSTICO DE DISCOS (S.M.A.R.T.) ================= -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding IsDisksActive, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="Saúde &amp; Diagnóstico de Discos" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" />
-                            <TextBlock Text="Telemetria S.M.A.R.T., temperatura, desgaste de SSDs e teste de velocidade sequencial" FontSize="13" Foreground="#A1A1AA" Margin="0,4,0,0" />
-                        </StackPanel>
-                        <Button Grid.Column="1" Command="{Binding RefreshDisksCommand}"
-                                IsEnabled="{Binding CanRefreshDisks}"
-                                Background="#4F46E5" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"
-                                Padding="14,8" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter />
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
-                            <TextBlock Text="{Binding RefreshDisksButtonText}" />
-                        </Button>
-                    </Grid>
-
-                    <ItemsControl ItemsSource="{Binding PhysicalDisks}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="12" Padding="18" Margin="0,0,0,16">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!-- Topo: Modelo, Letras e Selo de Saúde -->
-                                        <Grid Grid.Row="0" Margin="0,0,0,14">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Model}" FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" />
-                                                    <Border Background="#27272A" CornerRadius="4" Padding="6,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding DisplayInterface}" FontSize="11" FontWeight="Bold" Foreground="#818CF8" />
-                                                    </Border>
-                                                    <Border Background="#27272A" CornerRadius="4" Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding MediaType}" FontSize="11" FontWeight="Bold" Foreground="#34D399" />
-                                                    </Border>
-                                                </StackPanel>
-                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                                    <TextBlock Text="Unidades: " FontSize="12" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding DriveLetters}" FontSize="12" Foreground="#A1A1AA" FontWeight="SemiBold" />
-                                                    <TextBlock Text="  •  Capacidade: " FontSize="12" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedCapacity}" FontSize="12" Foreground="#A1A1AA" FontWeight="SemiBold" />
-                                                    <TextBlock Text="  •  Escrita: " FontSize="12" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedWritten}" FontSize="12" Foreground="#F59E0B" FontWeight="SemiBold" />
-                                                    <TextBlock Text="  •  Leitura: " FontSize="12" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedRead}" FontSize="12" Foreground="#60A5FA" FontWeight="SemiBold" />
-                                                    <TextBlock Text="  •  Ligado: " FontSize="12" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedPowerOnCount}" FontSize="12" Foreground="#A1A1AA" FontWeight="SemiBold" />
-                                                </StackPanel>
-                                            </StackPanel>
-
-                                            <!-- Selo de Saúde -->
-                                            <Border Grid.Column="1" Background="#18181B" BorderBrush="{Binding HealthColor}" BorderThickness="1"
-                                                    CornerRadius="8" Padding="12,6" VerticalAlignment="Center">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="● " Foreground="{Binding HealthColor}" FontSize="11" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding HealthBadgeText}" FontWeight="Bold" Foreground="{Binding HealthColor}" FontSize="12" />
-                                                </StackPanel>
-                                            </Border>
-                                        </Grid>
-
-                                        <!-- Linha 2: Métricas Rápidas S.M.A.R.T. -->
-                                        <Grid Grid.Row="1" Margin="0,0,0,16">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <Border Grid.Column="0" Background="#18181B" CornerRadius="8" Padding="12" Margin="0,0,8,0">
-                                                <StackPanel>
-                                                    <TextBlock Text="Temperatura" FontSize="11" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedTemperature}" FontSize="18" FontWeight="Bold" Foreground="#10B981" Margin="0,2,0,0" />
-                                                </StackPanel>
-                                            </Border>
-
-                                            <Border Grid.Column="1" Background="#18181B" CornerRadius="8" Padding="12" Margin="0,0,8,0">
-                                                <StackPanel>
-                                                    <TextBlock Text="Tempo em Atividade" FontSize="11" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedPowerOnHours}" FontSize="14" FontWeight="SemiBold" Foreground="#F4F4F5" Margin="0,4,0,0" />
-                                                </StackPanel>
-                                            </Border>
-
-                                            <Border Grid.Column="2" Background="#18181B" CornerRadius="8" Padding="12" Margin="0,0,8,0">
-                                                <StackPanel>
-                                                    <TextBlock Text="Velocidade de Leitura" FontSize="11" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedReadSpeed}" FontSize="18" FontWeight="Bold" Foreground="#60A5FA" Margin="0,2,0,0" />
-                                                </StackPanel>
-                                            </Border>
-
-                                            <Border Grid.Column="3" Background="#18181B" CornerRadius="8" Padding="12">
-                                                <StackPanel>
-                                                    <TextBlock Text="Velocidade de Gravação" FontSize="11" Foreground="#71717A" />
-                                                    <TextBlock Text="{Binding FormattedWriteSpeed}" FontSize="18" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,0" />
-                                                </StackPanel>
-                                            </Border>
-                                        </Grid>
-
-                                        <!-- Linha 3: Barra de Ação de Benchmark -->
-                                        <Border Grid.Row="2" Background="#18181B" CornerRadius="8" Padding="12,10">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                    <TextBlock Text="Benchmark Sequencial de Desempenho (64 MB)" FontSize="12" FontWeight="SemiBold" Foreground="#E4E4E7" />
-                                                    <TextBlock Text="{Binding SpeedStatusText}" FontSize="11" Foreground="#71717A" Margin="0,2,0,0" />
-                                                </StackPanel>
-                                                <Button Grid.Column="1" Command="{Binding DataContext.BenchmarkDiskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"
-                                                        Background="#4F46E5" Foreground="#FFFFFF" FontWeight="Bold" FontSize="11"
-                                                        Padding="14,6" BorderThickness="0" Cursor="Hand">
-                                                    <Button.Template>
-                                                        <ControlTemplate TargetType="Button">
-                                                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                                <ContentPresenter />
-                                                            </Border>
-                                                        </ControlTemplate>
-                                                    </Button.Template>
-                                                    <TextBlock Text="⚡ Medir Velocidade Real" />
-                                                </Button>
-                                            </Grid>
-                                        </Border>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
+            <views:DisksView Visibility="{Binding IsDisksActive, Converter={StaticResource BoolToVis}}" />
 
             <!-- ================= TELA 4: MANUTENÇÃO & REPARO DO WINDOWS ================= -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Padding="0,0,8,0"
-                          Visibility="{Binding IsMaintenanceActive, Converter={StaticResource BoolToVis}}">
-                <StackPanel>
-                    <TextBlock Text="Central de Manutenção &amp; Reparo do Windows" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
-                    <TextBlock Text="Execute verificações e reparos com 1 clique ou clique em '🖥️ CMD' para acompanhar o progresso em tempo real numa janela externa"
-                               FontSize="13" Foreground="#A1A1AA" Margin="0,4,0,20" TextWrapping="Wrap" />
-
-                    <ItemsControl ItemsSource="{Binding MaintenanceTools}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="2" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="12"
-                                        Margin="0,0,12,12" Padding="18">
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="*" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!-- Topo: Ícone, Título e Status -->
-                                        <Grid Grid.Row="0" Margin="0,0,0,10">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Border Grid.Column="0" Background="#27272A" CornerRadius="8" Width="38" Height="38" Margin="0,0,12,0">
-                                                <TextBlock Text="{Binding Icon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                            </Border>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#A1A1AA" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                            </StackPanel>
-                                        </Grid>
-
-                                        <!-- Descrição -->
-                                        <TextBlock Grid.Row="1" Text="{Binding Description}" FontSize="12" Foreground="#71717A" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,14" />
-
-                                        <!-- Ação e Progresso -->
-                                        <Grid Grid.Row="2">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <ProgressBar Grid.Column="0" IsIndeterminate="{Binding IsRunning}" Height="4"
-                                                         Foreground="#6366F1" Background="#27272A" BorderThickness="0"
-                                                         VerticalAlignment="Center" Margin="0,0,12,0"
-                                                         Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                                <Button Command="{Binding DataContext.RunMaintenanceInCmdCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"
-                                                        IsEnabled="{Binding CanExecute}"
-                                                        Background="#27272A" Foreground="#E4E4E7" FontWeight="SemiBold" FontSize="11"
-                                                        Padding="10,8" Margin="0,0,6,0" BorderThickness="0" Cursor="Hand"
-                                                        ToolTip="Abrir em Janela do Prompt de Comando (CMD) para ver o progresso em tempo real">
-                                                    <Button.Template>
-                                                        <ControlTemplate TargetType="Button">
-                                                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                                <ContentPresenter />
-                                                            </Border>
-                                                        </ControlTemplate>
-                                                    </Button.Template>
-                                                    <TextBlock Text="🖥️ CMD" />
-                                                </Button>
-                                                <Button Command="{Binding DataContext.RunMaintenanceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"
-                                                        IsEnabled="{Binding CanExecute}"
-                                                        Background="{Binding AccentColor}" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12"
-                                                        Padding="14,8" BorderThickness="0" Cursor="Hand">
-                                                    <Button.Template>
-                                                        <ControlTemplate TargetType="Button">
-                                                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                                <ContentPresenter />
-                                                            </Border>
-                                                        </ControlTemplate>
-                                                    </Button.Template>
-                                                    <TextBlock Text="{Binding ActionButtonText}" />
-                                                </Button>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </ScrollViewer>
+            <views:MaintenanceView Visibility="{Binding IsMaintenanceActive, Converter={StaticResource BoolToVis}}" />
 
             <!-- ================= TELA 5: PROGRAMAS (ESTILO HUB PRO) ================= -->
             <Grid Visibility="{Binding IsAppsActive, Converter={StaticResource BoolToVis}}">
@@ -1050,361 +356,10 @@
             </Grid>
 
             <!-- ================= TELA: TESTE DE ESTRESSE & BENCHMARK 3D ================= -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          Visibility="{Binding IsStressTestActive, Converter={StaticResource BoolToVis}}">
-                <StackPanel Margin="0,0,0,24">
-                    <!-- Cabeçalho -->
-                    <StackPanel Margin="0,0,0,18">
-                        <TextBlock Text="Teste de Estresse &amp; Benchmark 3D" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" />
-                        <TextBlock Text="Validação de limite térmico, estabilidade de cálculo e renderização gráfica em tempo real" FontSize="13" Foreground="#A1A1AA" Margin="0,4,0,0" />
-                    </StackPanel>
-
-                    <!-- Alerta Térmico em Vermelho caso a CPU ultrapasse 85°C -->
-                    <Border Background="#450A0A" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,16"
-                            Visibility="{Binding IsThermalWarning, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="⚠️" FontSize="20" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <StackPanel>
-                                <TextBlock Text="ALERTA: LIMITE TÉRMICO ELEVADO" FontWeight="Bold" Foreground="#FCA5A5" FontSize="13" />
-                                <TextBlock Text="O processador atingiu temperatura crítica (> 85 °C). O teste pode ser pausado para proteger o hardware." Foreground="#FECACA" FontSize="11" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Duas Colunas: CPU à esquerda, GPU 3D à direita -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- COLUNA 1: TESTE DE ESTRESSE E BENCHMARK DE CPU -->
-                        <Border Grid.Column="0" Margin="0,0,10,0" Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="20">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                    <Border Width="40" Height="40" CornerRadius="8" Background="#312E81" Margin="0,0,12,0">
-                                        <TextBlock Text="🔥" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="ESTRESSE DE PROCESSADOR (CPU)" FontWeight="Bold" Foreground="#818CF8" FontSize="13" />
-                                        <TextBlock Text="{Binding Cpu.Name}" Foreground="#E4E4E7" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="320" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- Cards de Telemetria do Teste -->
-                                <UniformGrid Columns="2" Margin="0,0,0,16">
-                                    <Border Background="#27272A" CornerRadius="8" Padding="12" Margin="0,0,6,0">
-                                        <StackPanel>
-                                            <TextBlock Text="Carga Atual" Foreground="#A1A1AA" FontSize="11" />
-                                            <TextBlock Text="{Binding Cpu.FormattedUsage}" FontWeight="Bold" Foreground="#818CF8" FontSize="22" Margin="0,4,0,0" />
-                                            <ProgressBar Value="{Binding Cpu.UsagePercentage}" Maximum="100" Height="4" Margin="0,6,0,0" Foreground="#818CF8" Background="#3F3F46" BorderThickness="0" />
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Border Background="#27272A" CornerRadius="8" Padding="12" Margin="6,0,0,0">
-                                        <StackPanel>
-                                            <TextBlock Text="Temperatura da CPU" Foreground="#A1A1AA" FontSize="11" />
-                                            <TextBlock Text="{Binding Cpu.FormattedTemperature}" FontWeight="Bold" Foreground="#F59E0B" FontSize="22" Margin="0,4,0,0" />
-                                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                                <TextBlock Text="Pico: " Foreground="#71717A" FontSize="10" />
-                                                <TextBlock Text="{Binding CpuMaxObservedTemp, StringFormat={}{0:F0} °C}" FontWeight="SemiBold" Foreground="#F59E0B" FontSize="10" />
-                                                <TextBlock Text="  ·  Início: " Foreground="#71717A" FontSize="10" />
-                                                <TextBlock Text="{Binding CpuStartTemp, StringFormat={}{0:F0} °C}" Foreground="#A1A1AA" FontSize="10" />
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </Border>
-                                </UniformGrid>
-
-                                <!-- Resultados de Benchmark -->
-                                <Border Background="#232326" CornerRadius="8" Padding="14" Margin="0,0,0,16" BorderBrush="#27272A" BorderThickness="1">
-                                    <StackPanel>
-                                        <DockPanel Margin="0,0,0,10">
-                                            <TextBlock Text="BENCHMARK DE DESEMPENHO" FontWeight="SemiBold" Foreground="#A1A1AA" FontSize="11" VerticalAlignment="Center" />
-                                            <Border HorizontalAlignment="Right" Background="#2E1065" CornerRadius="4" Padding="6,2">
-                                                <TextBlock Text="Escala CPU-Z 17.01" Foreground="#C084FC" FontSize="9" FontWeight="Bold" />
-                                            </Border>
-                                        </DockPanel>
-                                        <Grid Margin="0,0,0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Single-Thread (1 Núcleo)" Foreground="#E4E4E7" FontSize="12" />
-                                            <TextBlock Grid.Column="1" Text="{Binding SingleCoreScore, StringFormat={}{0:F1}}" FontWeight="Bold" Foreground="#60A5FA" FontSize="13" />
-                                        </Grid>
-                                        <Grid Margin="0,0,0,8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Multi-Thread (Todos os Núcleos)" Foreground="#E4E4E7" FontSize="12" />
-                                            <TextBlock Grid.Column="1" Text="{Binding MultiCoreScore, StringFormat={}{0:F1}}" FontWeight="Bold" Foreground="#A78BFA" FontSize="13" />
-                                        </Grid>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Multi Thread Ratio" Foreground="#71717A" FontSize="11" />
-                                            <TextBlock Grid.Column="1" Text="{Binding MultiThreadRatio, StringFormat={}{0:F2}}" FontWeight="SemiBold" Foreground="#34D399" FontSize="12" />
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Tempo e Status -->
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,16">
-                                    <TextBlock Text="Tempo em teste: " Foreground="#71717A" FontSize="12" />
-                                    <TextBlock Text="{Binding CpuStressElapsed}" FontWeight="Bold" Foreground="#E4E4E7" FontSize="12" />
-                                </StackPanel>
-
-                                <!-- Botões de Ação do CPU -->
-                                <StackPanel Orientation="Vertical">
-                                    <Grid Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Margin="0,0,4,0" Command="{Binding StartCpuStressCommand}"
-                                                Background="#4F46E5" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"
-                                                Padding="10,10" BorderThickness="0" Cursor="Hand">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="🔥" Margin="0,0,6,0" />
-                                                <TextBlock Text="Estresse (100%)" />
-                                            </StackPanel>
-                                        </Button>
-
-                                        <Button Grid.Column="1" Margin="4,0,0,0" Command="{Binding StartCpuBenchmarkCommand}"
-                                                Background="#2563EB" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"
-                                                Padding="10,10" BorderThickness="0" Cursor="Hand">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="⚡" Margin="0,0,6,0" />
-                                                <TextBlock Text="Benchmark" />
-                                            </StackPanel>
-                                        </Button>
-                                    </Grid>
-
-                                    <Button Command="{Binding StopCpuTestCommand}"
-                                            Background="#DC2626" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"
-                                            Padding="10,9" BorderThickness="0" Cursor="Hand">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                        <TextBlock Text="🛑 Parar Teste de CPU" />
-                                    </Button>
-                                </StackPanel>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- COLUNA 2: RENDERIZAÇÃO 3D DA GPU -->
-                        <Border Grid.Column="1" Margin="10,0,0,0" Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="20">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                                    <Border Width="40" Height="40" CornerRadius="8" Background="#064E3B" Margin="0,0,12,0">
-                                        <TextBlock Text="🎮" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="RENDERIZAÇÃO 3D EM TEMPO REAL (GPU)" FontWeight="Bold" Foreground="#34D399" FontSize="13" />
-                                        <TextBlock Text="{Binding Gpu.Name}" Foreground="#E4E4E7" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="320" />
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- Viewport 3D -->
-                                <Border Background="#09090B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="10" Height="190" Margin="0,0,0,14" ClipToBounds="True">
-                                    <Grid>
-                                        <Viewport3D>
-                                            <Viewport3D.Camera>
-                                                <PerspectiveCamera Position="0,0,6.5" LookDirection="0,0,-1" UpDirection="0,1,0" FieldOfView="45" />
-                                            </Viewport3D.Camera>
-                                            <ModelVisual3D>
-                                                <ModelVisual3D.Content>
-                                                    <Model3DGroup>
-                                                        <AmbientLight Color="#333333" />
-                                                        <DirectionalLight Color="#818CF8" Direction="-1,-1,-2" />
-                                                        <DirectionalLight Color="#34D399" Direction="1,1,-1" />
-                                                        <DirectionalLight Color="#F59E0B" Direction="0,-2,-1" />
-
-                                                        <GeometryModel3D Geometry="{Binding TorusMesh}">
-                                                            <GeometryModel3D.Material>
-                                                                <MaterialGroup>
-                                                                    <DiffuseMaterial>
-                                                                        <DiffuseMaterial.Brush>
-                                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                                                <GradientStop Color="#6366F1" Offset="0" />
-                                                                                <GradientStop Color="#A855F7" Offset="0.5" />
-                                                                                <GradientStop Color="#06B6D4" Offset="1" />
-                                                                            </LinearGradientBrush>
-                                                                        </DiffuseMaterial.Brush>
-                                                                    </DiffuseMaterial>
-                                                                    <SpecularMaterial SpecularPower="85">
-                                                                        <SpecularMaterial.Brush>
-                                                                            <SolidColorBrush Color="#FFFFFF" />
-                                                                        </SpecularMaterial.Brush>
-                                                                    </SpecularMaterial>
-                                                                </MaterialGroup>
-                                                            </GeometryModel3D.Material>
-                                                            <GeometryModel3D.Transform>
-                                                                <Transform3DGroup>
-                                                                    <RotateTransform3D>
-                                                                        <RotateTransform3D.Rotation>
-                                                                            <AxisAngleRotation3D x:Name="TorusRot" Axis="1,0.8,0.4" Angle="0" />
-                                                                        </RotateTransform3D.Rotation>
-                                                                    </RotateTransform3D>
-                                                                </Transform3DGroup>
-                                                            </GeometryModel3D.Transform>
-                                                        </GeometryModel3D>
-                                                    </Model3DGroup>
-                                                </ModelVisual3D.Content>
-                                            </ModelVisual3D>
-                                            <Viewport3D.Triggers>
-                                                <EventTrigger RoutedEvent="Viewport3D.Loaded">
-                                                    <BeginStoryboard>
-                                                        <Storyboard RepeatBehavior="Forever">
-                                                            <DoubleAnimation Storyboard.TargetName="TorusRot" Storyboard.TargetProperty="Angle"
-                                                                             From="0" To="360" Duration="0:0:5" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </EventTrigger>
-                                            </Viewport3D.Triggers>
-                                        </Viewport3D>
-
-                                        <!-- Badge de FPS no topo direito do 3D -->
-                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" Background="#CC18181B" CornerRadius="6" Padding="8,4">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="FPS: " Foreground="#A1A1AA" FontSize="11" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding GpuRenderFps}" FontWeight="Bold" Foreground="#10B981" FontSize="12" />
-                                            </StackPanel>
-                                        </Border>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Telemetria da GPU -->
-                                <UniformGrid Columns="2" Margin="0,0,0,16">
-                                    <Border Background="#27272A" CornerRadius="8" Padding="12" Margin="0,0,6,0">
-                                        <StackPanel>
-                                            <TextBlock Text="Carga da GPU" Foreground="#A1A1AA" FontSize="11" />
-                                            <TextBlock Text="{Binding Gpu.FormattedUsage}" FontWeight="Bold" Foreground="#34D399" FontSize="20" Margin="0,4,0,0" />
-                                            <ProgressBar Value="{Binding Gpu.UsagePercentage}" Maximum="100" Height="4" Margin="0,6,0,0" Foreground="#34D399" Background="#3F3F46" BorderThickness="0" />
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Background="#27272A" CornerRadius="8" Padding="12" Margin="6,0,0,0">
-                                        <StackPanel>
-                                            <TextBlock Text="Temperatura da GPU" Foreground="#A1A1AA" FontSize="11" />
-                                            <TextBlock Text="{Binding Gpu.FormattedTemperature}" FontWeight="Bold" Foreground="#F59E0B" FontSize="20" Margin="0,4,0,0" />
-                                            <TextBlock Text="{Binding GpuRenderElapsed, StringFormat={}Tempo: {0}}" Foreground="#71717A" FontSize="10" Margin="0,6,0,0" />
-                                        </StackPanel>
-                                    </Border>
-                                </UniformGrid>
-
-                                <!-- Botões de Ação do GPU -->
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Margin="0,0,4,0" Command="{Binding StartGpuRenderCommand}"
-                                            Background="#059669" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"
-                                            Padding="10,10" BorderThickness="0" Cursor="Hand">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="🎮" Margin="0,0,6,0" />
-                                            <TextBlock Text="Iniciar Render 3D" />
-                                        </StackPanel>
-                                    </Button>
-
-                                    <Button Grid.Column="1" Margin="4,0,0,0" Command="{Binding StopGpuRenderCommand}"
-                                            Background="#DC2626" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12"
-                                            Padding="10,10" BorderThickness="0" Cursor="Hand">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                        <TextBlock Text="🛑 Parar Render" />
-                                    </Button>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-                </StackPanel>
-            </ScrollViewer>
+            <views:StressTestView Visibility="{Binding IsStressTestActive, Converter={StaticResource BoolToVis}}" />
 
             <!-- ================= TELA 4: CONSOLE / LOGS ================= -->
-            <Grid Visibility="{Binding IsSettingsActive, Converter={StaticResource BoolToVis}}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0" Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Console de Operações" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" />
-                        <TextBlock Text="Logs em tempo real de downloads do winget, telemetria de sensores e eventos" FontSize="13" Foreground="#A1A1AA" Margin="0,4,0,0" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Command="{Binding CheckForUpdatesCommand}"
-                                Background="#312E81" Foreground="#C7D2FE" FontWeight="SemiBold" FontSize="12"
-                                Padding="14,8" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter />
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
-                            <TextBlock Text="🔄 Buscar Atualizações" />
-                        </Button>
-                        <Button Command="{Binding ClearLogsCommand}"
-                                Background="#27272A" Foreground="#E4E4E7" FontWeight="SemiBold" FontSize="12"
-                                Padding="14,8" BorderThickness="0" Cursor="Hand">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter />
-                                    </Border>
-                                </ControlTemplate>
-                            </Button.Template>
-                            <TextBlock Text="🗑️ Limpar Console" />
-                        </Button>
-                    </StackPanel>
-                </Grid>
-
-                <Border Grid.Row="1" Background="#0F0F11" BorderBrush="#27272A" BorderThickness="1" CornerRadius="10" Padding="14">
-                    <TextBox Text="{Binding LogOutput, Mode=OneWay}" 
-                             Background="Transparent" Foreground="#10B981" BorderThickness="0"
-                             FontFamily="Consolas, Cascadia Code, Courier New" FontSize="12"
-                             IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-                </Border>
-            </Grid>
+            <views:ConsoleView Visibility="{Binding IsSettingsActive, Converter={StaticResource BoolToVis}}" />
 
             <!-- ================= TELA 8: OTIMIZAÇÕES, TWEAKS & BLOATWARE ================= -->
             <views:OptimizationView DataContext="{Binding Optimization}"

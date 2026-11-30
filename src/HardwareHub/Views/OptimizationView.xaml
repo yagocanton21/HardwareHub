@@ -4,7 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             Foreground="#F4F4F5">
+             Foreground="{StaticResource Brush.Zinc100}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <Style x:Key="FlatButtonStyle" TargetType="Button">
@@ -36,9 +36,9 @@
             </Setter>
         </Style>
         <Style x:Key="SubTabButtonStyle" TargetType="Button" BasedOn="{StaticResource FlatButtonStyle}">
-            <Setter Property="Background" Value="#27272A" />
-            <Setter Property="Foreground" Value="#E4E4E7" />
-            <Setter Property="BorderBrush" Value="#3F3F46" />
+            <Setter Property="Background" Value="{StaticResource Brush.Zinc800}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Zinc200}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Zinc700}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="14,7" />
             <Setter Property="FontSize" Value="12" />
@@ -62,17 +62,17 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Otimizações, Tweaks &amp; Bloatware" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" TextWrapping="Wrap" />
-                <TextBlock Text="Ajustes seguros do Windows com backup automático, remoção de bloatware e reversão completa" FontSize="12" Foreground="#A1A1AA" Margin="0,2,0,0" TextWrapping="Wrap" />
+                <TextBlock Text="Otimizações, Tweaks &amp; Bloatware" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Brush.White}" TextWrapping="Wrap" />
+                <TextBlock Text="Ajustes seguros do Windows com backup automático, remoção de bloatware e reversão completa" FontSize="12" Foreground="{StaticResource Brush.Zinc400}" Margin="0,2,0,0" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Command="{Binding RestartExplorerCommand}" Style="{StaticResource FlatButtonStyle}"
-                        Background="#27272A" Foreground="#E4E4E7" Padding="12,7" BorderThickness="1" BorderBrush="#3F3F46" Margin="0,0,8,0"
+                <Button AutomationProperties.Name="Reiniciar Explorer" Command="{Binding RestartExplorerCommand}" Style="{StaticResource FlatButtonStyle}"
+                        Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc200}" Padding="12,7" BorderThickness="1" BorderBrush="{StaticResource Brush.Zinc700}" Margin="0,0,8,0"
                         ToolTip="Reinicia o Windows Explorer para aplicar ajustes visuais da barra de tarefas e pastas">
                     <TextBlock Text="🔄 Reiniciar Explorer" FontSize="12" FontWeight="SemiBold" />
                 </Button>
-                <Button Command="{Binding ApplyRecommendedTweaksCommand}" Style="{StaticResource FlatButtonStyle}"
-                        Background="#4F46E5" Foreground="#FFFFFF" Padding="14,7">
+                <Button AutomationProperties.Name="Aplicar Recomendados" Command="{Binding ApplyRecommendedTweaksCommand}" Style="{StaticResource FlatButtonStyle}"
+                        Background="{StaticResource Brush.Indigo600}" Foreground="{StaticResource Brush.White}" Padding="14,7">
                     <TextBlock Text="✨ Aplicar Recomendados" FontSize="12" FontWeight="Bold" />
                 </Button>
             </StackPanel>
@@ -80,37 +80,37 @@
 
         <!-- Sub-abas -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
-            <Button Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Perfis">
+            <Button AutomationProperties.Name="Perfis Prontos" Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Perfis">
                 <TextBlock Text="🎯 Perfis Prontos" />
             </Button>
-            <Button Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Tweaks">
+            <Button AutomationProperties.Name="{Binding ActiveTweaksCount, StringFormat='⚙️ Ajustes do Windows ({0} ativos)'}" Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Tweaks">
                 <TextBlock Text="{Binding ActiveTweaksCount, StringFormat='⚙️ Ajustes do Windows ({0} ativos)'}" />
             </Button>
-            <Button Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Bloatware">
+            <Button AutomationProperties.Name="Removedor de Bloatware" Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Bloatware">
                 <TextBlock Text="🧹 Removedor de Bloatware" />
             </Button>
-            <Button Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Desfazer">
+            <Button AutomationProperties.Name="{Binding UndoableCount, StringFormat='↩️ Central Desfazer ({0})'}" Style="{StaticResource SubTabButtonStyle}" Command="{Binding SwitchSubTabCommand}" CommandParameter="Desfazer">
                 <TextBlock Text="{Binding UndoableCount, StringFormat='↩️ Central Desfazer ({0})'}" />
             </Button>
         </StackPanel>
 
         <!-- Banner de status -->
         <Border Grid.Row="2" Visibility="{Binding HasStatusBanner, Converter={StaticResource BoolToVis}}"
-                Background="#1E1B4B" BorderBrush="#6366F1" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                Background="{StaticResource Brush.Hex1E1B4B}" BorderBrush="{StaticResource Brush.Indigo500}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                    <TextBlock Text="{Binding OptimizationStatusBanner}" Foreground="#C7D2FE" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <ProgressBar IsIndeterminate="True" Height="4" Margin="0,6,0,0"
+                    <TextBlock Text="{Binding OptimizationStatusBanner}" Foreground="{StaticResource Brush.Indigo200}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ProgressBar AutomationProperties.Name="Operação em andamento" IsIndeterminate="True" Height="4" Margin="0,6,0,0"
                                  Visibility="{Binding IsBusyOptimization, Converter={StaticResource BoolToVis}}"
-                                 Foreground="#818CF8" Background="#312E81" BorderThickness="0" />
+                                 Foreground="{StaticResource Brush.Indigo400}" Background="{StaticResource Brush.Indigo900}" BorderThickness="0" />
                 </StackPanel>
-                <Button Grid.Column="1" Command="{Binding CancelOptimizationCommand}" Style="{StaticResource FlatButtonStyle}"
+                <Button AutomationProperties.Name="Cancelar" Grid.Column="1" Command="{Binding CancelOptimizationCommand}" Style="{StaticResource FlatButtonStyle}"
                         Visibility="{Binding IsBusyOptimization, Converter={StaticResource BoolToVis}}"
-                        Background="#DC2626" Foreground="#FFFFFF" Padding="12,5" VerticalAlignment="Center">
+                        Background="{StaticResource Brush.Red600}" Foreground="{StaticResource Brush.White}" Padding="12,5" VerticalAlignment="Center">
                     <TextBlock Text="⏹ Cancelar" FontSize="11" FontWeight="Bold" />
                 </Button>
             </Grid>
@@ -122,11 +122,11 @@
             <ScrollViewer Visibility="{Binding IsPerfisTab, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <TextBlock Text="Escolha um perfil de otimização. Todos os ajustes salvam backup automático antes de alterar o sistema e preservam Defender, Firewall e Windows Update."
-                               Foreground="#A1A1AA" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+                               Foreground="{StaticResource Brush.Zinc400}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
                     <ItemsControl ItemsSource="{Binding Profiles}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,10">
+                                <Border Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,10">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -135,16 +135,16 @@
                                         <StackPanel Margin="0,0,16,0">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                                 <Border Background="{Binding AccentColor}" CornerRadius="4" Padding="8,2" Margin="0,0,8,0">
-                                                    <TextBlock Text="{Binding Nome}" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Nome}" Foreground="{StaticResource Brush.White}" FontSize="12" FontWeight="Bold" />
                                                 </Border>
-                                                <TextBlock Text="{Binding TweakCountText}" Foreground="#A1A1AA" FontSize="12" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding TweakCountText}" Foreground="{StaticResource Brush.Zinc400}" FontSize="12" VerticalAlignment="Center" />
                                             </StackPanel>
-                                            <TextBlock Text="{Binding Resumo}" Foreground="#FAFAFA" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding Detalhes}" Foreground="#9CA3AF" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            <TextBlock Text="{Binding Resumo}" Foreground="{StaticResource Brush.Zinc50}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detalhes}" Foreground="{StaticResource Brush.Gray400}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
                                         </StackPanel>
-                                        <Button Grid.Column="1" Command="{Binding DataContext.ApplyProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        <Button AutomationProperties.Name="Aplicar Perfil" Grid.Column="1" Command="{Binding DataContext.ApplyProfileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding}" Style="{StaticResource FlatButtonStyle}" VerticalAlignment="Center"
-                                                Background="{Binding AccentColor}" Foreground="#FFFFFF" Padding="16,9">
+                                                Background="{Binding AccentColor}" Foreground="{StaticResource Brush.White}" Padding="16,9">
                                             <TextBlock Text="Aplicar Perfil" FontSize="12" FontWeight="Bold" />
                                         </Button>
                                     </Grid>
@@ -168,16 +168,16 @@
                         <ColumnDefinition Width="220" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox Text="{Binding TweakSearch, UpdateSourceTrigger=PropertyChanged}"
-                             Background="#202023" Foreground="#FAFAFA" BorderBrush="#3F3F46" BorderThickness="1"
+                    <TextBox AutomationProperties.Name="Buscar otimizações" Text="{Binding TweakSearch, UpdateSourceTrigger=PropertyChanged}"
+                             Background="{StaticResource Brush.Hex202023}" Foreground="{StaticResource Brush.Zinc50}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
                              Padding="10,7" FontSize="12" ToolTip="Buscar ajuste por título, descrição ou categoria" Margin="0,0,8,0" />
-                    <ComboBox Grid.Column="1" ItemsSource="{Binding TweakCategories}" SelectedItem="{Binding SelectedTweakCategory}"
-                              Background="#202023" Foreground="#FAFAFA" BorderBrush="#3F3F46" Padding="8,6" Margin="0,0,8,0" />
+                    <ComboBox AutomationProperties.Name="Categoria de otimização" Grid.Column="1" ItemsSource="{Binding TweakCategories}" SelectedItem="{Binding SelectedTweakCategory}"
+                              Background="{StaticResource Brush.Hex202023}" Foreground="{StaticResource Brush.Zinc50}" BorderBrush="{StaticResource Brush.Zinc700}" Padding="8,6" Margin="0,0,8,0" />
                     <CheckBox Grid.Column="2" IsChecked="{Binding ShowOnlyActiveTweaks}" Content="Somente ativos"
-                              Foreground="#D4D4D8" VerticalAlignment="Center" />
+                              Foreground="{StaticResource Brush.Zinc300}" VerticalAlignment="Center" />
                 </Grid>
 
-                <ListBox Grid.Row="1" ItemsSource="{Binding FilteredTweaks}" Background="Transparent" BorderThickness="0"
+                <ListBox AutomationProperties.Name="Lista de otimizações" Grid.Row="1" ItemsSource="{Binding FilteredTweaks}" Background="Transparent" BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
                     <ListBox.ItemContainerStyle>
@@ -197,7 +197,7 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="10" Padding="14">
+                            <Border Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="10" Padding="14">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -205,25 +205,25 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,14,0">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                            <TextBlock Text="{Binding Titulo}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding Titulo}" Foreground="{StaticResource Brush.White}" FontSize="13" FontWeight="Bold" />
                                             <Border Background="{Binding RiskColor}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding RiskLabel}" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding RiskLabel}" Foreground="{StaticResource Brush.White}" FontSize="10" FontWeight="Bold" />
                                             </Border>
-                                            <Border Background="#27272A" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center"
+                                            <Border Background="{StaticResource Brush.Zinc800}" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center"
                                                     Visibility="{Binding HasRestartNote, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="{Binding RestartNote}" Foreground="#FBBF24" FontSize="10" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding RestartNote}" Foreground="{StaticResource Brush.Amber400}" FontSize="10" FontWeight="SemiBold" />
                                             </Border>
-                                            <Border Background="#1E1B4B" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center"
+                                            <Border Background="{StaticResource Brush.Hex1E1B4B}" CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center"
                                                     Visibility="{Binding Recomendado, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="Recomendado" Foreground="#A5B4FC" FontSize="10" FontWeight="SemiBold" />
+                                                <TextBlock Text="Recomendado" Foreground="{StaticResource Brush.Indigo300}" FontSize="10" FontWeight="SemiBold" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Categoria}" Foreground="#818CF8" FontSize="11" Margin="0,0,0,2" />
-                                        <TextBlock Text="{Binding Descricao}" Foreground="#A1A1AA" FontSize="12" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Categoria}" Foreground="{StaticResource Brush.Indigo400}" FontSize="11" Margin="0,0,0,2" />
+                                        <TextBlock Text="{Binding Descricao}" Foreground="{StaticResource Brush.Zinc400}" FontSize="12" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Command="{Binding DataContext.ToggleTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    <Button AutomationProperties.Name="{Binding ActionButtonText}" Grid.Column="1" Command="{Binding DataContext.ToggleTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}" IsEnabled="{Binding CanInteract}" Style="{StaticResource FlatButtonStyle}" VerticalAlignment="Center"
-                                            Background="#27272A" Foreground="#FFFFFF" Padding="14,7" BorderThickness="1" BorderBrush="#3F3F46">
+                                            Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.White}" Padding="14,7" BorderThickness="1" BorderBrush="{StaticResource Brush.Zinc700}">
                                         <TextBlock Text="{Binding ActionButtonText}" FontSize="12" FontWeight="Bold" />
                                     </Button>
                                 </Grid>
@@ -242,24 +242,24 @@
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,10">
                     <WrapPanel Margin="0,0,0,8">
-                        <Button Command="{Binding ScanBloatwareCommand}" Style="{StaticResource FlatButtonStyle}" Background="#4F46E5" Foreground="#FFFFFF" Padding="12,7" Margin="0,0,8,0">
+                        <Button AutomationProperties.Name="Varrer Apps Instalados" Command="{Binding ScanBloatwareCommand}" Style="{StaticResource FlatButtonStyle}" Background="{StaticResource Brush.Indigo600}" Foreground="{StaticResource Brush.White}" Padding="12,7" Margin="0,0,8,0">
                             <TextBlock Text="🔍 Varrer Apps Instalados" FontSize="12" FontWeight="Bold" />
                         </Button>
-                        <Button Command="{Binding SelectRecommendedBloatwareCommand}" Style="{StaticResource FlatButtonStyle}" Background="#27272A" Foreground="#E4E4E7" Padding="12,7" BorderThickness="1" BorderBrush="#3F3F46" Margin="0,0,8,0">
+                        <Button AutomationProperties.Name="Marcar Recomendados" Command="{Binding SelectRecommendedBloatwareCommand}" Style="{StaticResource FlatButtonStyle}" Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc200}" Padding="12,7" BorderThickness="1" BorderBrush="{StaticResource Brush.Zinc700}" Margin="0,0,8,0">
                             <TextBlock Text="☑️ Marcar Recomendados" FontSize="12" FontWeight="SemiBold" />
                         </Button>
-                        <Button Command="{Binding RemoveSelectedBloatwareCommand}" Style="{StaticResource FlatButtonStyle}" Background="#DC2626" Foreground="#FFFFFF" Padding="12,7" Margin="0,0,12,0">
+                        <Button AutomationProperties.Name="Remover Selecionados" Command="{Binding RemoveSelectedBloatwareCommand}" Style="{StaticResource FlatButtonStyle}" Background="{StaticResource Brush.Red600}" Foreground="{StaticResource Brush.White}" Padding="12,7" Margin="0,0,12,0">
                             <TextBlock Text="🗑️ Remover Selecionados" FontSize="12" FontWeight="Bold" />
                         </Button>
-                        <CheckBox IsChecked="{Binding AlsoRemoveForNewUsers}" Content="Também para novos usuários (Desprovisionar)" Foreground="#D4D4D8" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <CheckBox IsChecked="{Binding ShowProtectedBloatware}" Content="Mostrar protegidos do sistema" Foreground="#A1A1AA" VerticalAlignment="Center" />
+                        <CheckBox IsChecked="{Binding AlsoRemoveForNewUsers}" Content="Também para novos usuários (Desprovisionar)" Foreground="{StaticResource Brush.Zinc300}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <CheckBox IsChecked="{Binding ShowProtectedBloatware}" Content="Mostrar protegidos do sistema" Foreground="{StaticResource Brush.Zinc400}" VerticalAlignment="Center" />
                     </WrapPanel>
-                    <TextBox Text="{Binding BloatwareSearch, UpdateSourceTrigger=PropertyChanged}"
-                             Background="#202023" Foreground="#FAFAFA" BorderBrush="#3F3F46" BorderThickness="1"
+                    <TextBox AutomationProperties.Name="Buscar aplicativos pré-instalados" Text="{Binding BloatwareSearch, UpdateSourceTrigger=PropertyChanged}"
+                             Background="{StaticResource Brush.Hex202023}" Foreground="{StaticResource Brush.Zinc50}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
                              Padding="10,6" FontSize="12" ToolTip="Filtrar apps encontrados" />
                 </StackPanel>
 
-                <ListBox Grid.Row="1" ItemsSource="{Binding FilteredBloatware}" Background="Transparent" BorderThickness="0"
+                <ListBox AutomationProperties.Name="Lista de aplicativos pré-instalados" Grid.Row="1" ItemsSource="{Binding FilteredBloatware}" Background="Transparent" BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
@@ -278,26 +278,26 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="10" Padding="12">
+                            <Border Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="10" Padding="12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanInteract}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <CheckBox AutomationProperties.Name="{Binding Nome}" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanInteract}" VerticalAlignment="Center" Margin="0,0,12,0" />
                                     <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                            <TextBlock Text="{Binding Nome}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding Nome}" Foreground="{StaticResource Brush.White}" FontSize="13" FontWeight="Bold" />
                                             <Border Background="{Binding LevelColor}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding LevelText}" Foreground="#FFFFFF" FontSize="10" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding LevelText}" Foreground="{StaticResource Brush.White}" FontSize="10" FontWeight="Bold" />
                                             </Border>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding Descricao}" Foreground="#A1A1AA" FontSize="12" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding Aviso}" Foreground="#FBBF24" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"
+                                        <TextBlock Text="{Binding Descricao}" Foreground="{StaticResource Brush.Zinc400}" FontSize="12" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Aviso}" Foreground="{StaticResource Brush.Amber400}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"
                                                    Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding StatusText}" Foreground="#A5B4FC" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="2" Text="{Binding StatusText}" Foreground="{StaticResource Brush.Indigo300}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -318,31 +318,31 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Todo ajuste aplicado grava o valor anterior de registro ou serviço aqui. Você pode reverter individualmente ou restaurar tudo."
-                               Foreground="#A1A1AA" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    <Button Grid.Column="1" Command="{Binding RevertAllBackupsCommand}" Style="{StaticResource FlatButtonStyle}" Background="#DC2626" Foreground="#FFFFFF" Padding="14,7">
+                               Foreground="{StaticResource Brush.Zinc400}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <Button AutomationProperties.Name="Desfazer Tudo" Grid.Column="1" Command="{Binding RevertAllBackupsCommand}" Style="{StaticResource FlatButtonStyle}" Background="{StaticResource Brush.Red600}" Foreground="{StaticResource Brush.White}" Padding="14,7">
                         <TextBlock Text="↩️ Desfazer Tudo" FontSize="12" FontWeight="Bold" />
                     </Button>
                 </Grid>
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Ajustes aplicados com backup:" Foreground="#E4E4E7" FontSize="13" FontWeight="Bold" Margin="0,0,0,8" />
+                        <TextBlock Text="Ajustes aplicados com backup:" Foreground="{StaticResource Brush.Zinc200}" FontSize="13" FontWeight="Bold" Margin="0,0,0,8" />
                         <ItemsControl ItemsSource="{Binding UndoableTweaks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                                    <Border Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Titulo}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" />
-                                                <TextBlock Text="{Binding FormattedAppliedAt, StringFormat='Aplicado em: {0}'}" Foreground="#A1A1AA" FontSize="11" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding Titulo}" Foreground="{StaticResource Brush.White}" FontSize="13" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding FormattedAppliedAt, StringFormat='Aplicado em: {0}'}" Foreground="{StaticResource Brush.Zinc400}" FontSize="11" Margin="0,2,0,0" />
                                             </StackPanel>
-                                            <Button Grid.Column="1" Command="{Binding DataContext.RevertSingleBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            <Button AutomationProperties.Name="Desfazer" Grid.Column="1" Command="{Binding DataContext.RevertSingleBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}" Style="{StaticResource FlatButtonStyle}" VerticalAlignment="Center"
-                                                    Background="#27272A" Foreground="#FAFAFA" Padding="12,6" BorderThickness="1" BorderBrush="#3F3F46">
+                                                    Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc50}" Padding="12,6" BorderThickness="1" BorderBrush="{StaticResource Brush.Zinc700}">
                                                 <TextBlock Text="Desfazer" FontSize="12" FontWeight="SemiBold" />
                                             </Button>
                                         </Grid>
@@ -351,23 +351,23 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Bloatwares removidos (reinstalar):" Foreground="#E4E4E7" FontSize="13" FontWeight="Bold" Margin="0,14,0,8" />
+                        <TextBlock Text="Bloatwares removidos (reinstalar):" Foreground="{StaticResource Brush.Zinc200}" FontSize="13" FontWeight="Bold" Margin="0,14,0,8" />
                         <ItemsControl ItemsSource="{Binding RemovedHistory}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
+                                    <Border Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Nome}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" />
-                                                <TextBlock Text="{Binding Pacote}" Foreground="#A1A1AA" FontSize="11" Margin="0,2,0,0" />
+                                                <TextBlock Text="{Binding Nome}" Foreground="{StaticResource Brush.White}" FontSize="13" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding Pacote}" Foreground="{StaticResource Brush.Zinc400}" FontSize="11" Margin="0,2,0,0" />
                                             </StackPanel>
-                                            <Button Grid.Column="1" Command="{Binding DataContext.ReinstallBloatwareCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            <Button AutomationProperties.Name="Reinstalar" Grid.Column="1" Command="{Binding DataContext.ReinstallBloatwareCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}" Style="{StaticResource FlatButtonStyle}" VerticalAlignment="Center"
-                                                    Background="#27272A" Foreground="#FAFAFA" Padding="12,6" BorderThickness="1" BorderBrush="#3F3F46">
+                                                    Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc50}" Padding="12,6" BorderThickness="1" BorderBrush="{StaticResource Brush.Zinc700}">
                                                 <TextBlock Text="Reinstalar" FontSize="12" FontWeight="SemiBold" />
                                             </Button>
                                         </Grid>

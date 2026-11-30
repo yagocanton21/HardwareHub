@@ -91,7 +91,7 @@ namespace HardwareHub.Services
                     {
                         Id = "windows_repair_needed",
                         Severity = WindowsHealthStatus.Attention,
-                        Icon = "🩺",
+                        Icon = "📊",
                         Title = "Corrupção detectada na imagem ou arquivos do Windows",
                         Description = "A checagem apontou divergências no DISM/SFC. Execute DISM RestoreHealth e SFC /scannow na Central de Manutenção.",
                         ActionLabel = "Ir para Manutenção",

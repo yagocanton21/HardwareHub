@@ -131,8 +131,9 @@ namespace HardwareHub.Services
                 if (k?.GetValue("DisableDeleteNotification") is int val && val != 0)
                     trim = false;
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             bool? sched = null;
@@ -158,8 +159,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             bool prot = false;
@@ -168,8 +170,9 @@ namespace HardwareHub.Services
                 using var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SPP\Clients");
                 prot = k?.GetValue("{09F7EDC5-294E-4180-AF6A-FB0E6A0E9513}") != null;
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return new DiskOptimizationConfig
@@ -225,8 +228,9 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             var list = new List<OptimizableVolumeModel>();
@@ -248,8 +252,9 @@ namespace HardwareHub.Services
                     });
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
 
             return list.OrderBy(v => v.DriveLetter, StringComparer.OrdinalIgnoreCase).ToList();
@@ -269,7 +274,7 @@ namespace HardwareHub.Services
                 psi.ArgumentList.Add(a);
 
             using var p = Process.Start(psi) ?? throw new InvalidOperationException($"Não foi possível iniciar {exe}.");
-            using var reg = ct.Register(() => { try { p.Kill(entireProcessTree: true); } catch { } });
+            using var reg = ct.Register(() => { try { p.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
             var outTask = p.StandardOutput.ReadToEndAsync(ct);
             var errTask = p.StandardError.ReadToEndAsync(ct);
             await p.WaitForExitAsync(ct);

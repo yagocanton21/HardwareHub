@@ -122,7 +122,7 @@ namespace HardwareHub.ViewModels
         public void CancelActiveTask()
         {
             try { _cts?.Cancel(); }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         private static void LaunchSystemTool(string exe)
@@ -134,8 +134,9 @@ namespace HardwareHub.ViewModels
                     UseShellExecute = true
                 });
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
         }
 

@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="Transparent"
-             Foreground="#FAFAFA">
+             Foreground="{StaticResource Brush.Zinc50}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
@@ -35,9 +35,9 @@
         </Style>
 
         <Style x:Key="SubTabButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#202023" />
-            <Setter Property="Foreground" Value="#A1A1AA" />
-            <Setter Property="BorderBrush" Value="#2E2E33" />
+            <Setter Property="Background" Value="{StaticResource Brush.Hex202023}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Zinc400}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Hex2E2E33}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="14,8" />
             <Setter Property="Margin" Value="0,0,8,0" />
@@ -55,13 +55,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#27272A" />
-                                <Setter Property="Foreground" Value="#FAFAFA" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Zinc800}" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Zinc50}" />
                             </Trigger>
                             <Trigger Property="Tag" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#312E81" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#6366F1" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Indigo900}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Indigo500}" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.White}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -85,20 +85,20 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Backup Antes de Formatar" FontSize="24" FontWeight="Bold" Foreground="#FAFAFA" TextWrapping="Wrap" />
+                <TextBlock Text="Backup Antes de Formatar" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.Zinc50}" TextWrapping="Wrap" />
                 <TextBlock Text="Exporte drivers e senhas de Wi-Fi em um pacote portátil e restaure tudo após reinstalar o Windows"
-                           FontSize="12.5" Foreground="#A1A1AA" Margin="0,4,0,0" TextWrapping="Wrap" />
+                           FontSize="12.5" Foreground="{StaticResource Brush.Zinc400}" Margin="0,4,0,0" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                 <Button Content="🔍 Varrer Discos"
                         Command="{Binding ScanBackupsCommand}"
                         Style="{StaticResource FlatButtonStyle}"
-                        Background="#27272A" Foreground="#E4E4E7" BorderBrush="#3F3F46" BorderThickness="1"
+                        Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc200}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
                         FontSize="12.5" FontWeight="SemiBold" Padding="14,9" Margin="0,0,8,0" />
                 <Button Content="📂 Abrir Pasta..."
                         Click="OnOpenBackupFolderClick"
                         Style="{StaticResource FlatButtonStyle}"
-                        Background="#4F46E5" Foreground="#FFFFFF"
+                        Background="{StaticResource Brush.Indigo600}" Foreground="{StaticResource Brush.White}"
                         FontSize="12.5" FontWeight="SemiBold" Padding="14,9" />
             </StackPanel>
         </Grid>
@@ -116,18 +116,18 @@
         </WrapPanel>
 
         <!-- STATUS BANNER -->
-        <Border Grid.Row="2" Background="#1C1C21" BorderBrush="#2E2E36" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,14">
+        <Border Grid.Row="2" Background="{StaticResource Brush.Hex1C1C21}" BorderBrush="{StaticResource Brush.Hex2E2E36}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding StatusBanner}" Foreground="#D4D4D8" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="0" Text="{Binding StatusBanner}" Foreground="{StaticResource Brush.Zinc300}" FontSize="12.5" VerticalAlignment="Center" TextWrapping="Wrap" />
                 <Button Grid.Column="1" Content="✖ Cancelar"
                         Command="{Binding CancelTaskCommand}"
                         Visibility="{Binding IsBusyBackup, Converter={StaticResource BoolToVis}}"
                         Style="{StaticResource FlatButtonStyle}"
-                        Background="#7F1D1D" Foreground="#FEE2E2"
+                        Background="{StaticResource Brush.Red900}" Foreground="{StaticResource Brush.Red100}"
                         FontSize="12" FontWeight="SemiBold" Padding="12,6" Margin="10,0,0,0" />
             </Grid>
         </Border>
@@ -135,40 +135,40 @@
         <!-- ABA 1: CRIAR -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Padding="0,0,8,0"
                       Visibility="{Binding IsCreateTabActive, Converter={StaticResource BoolToVis}}">
-            <Border Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="18">
+            <Border Background="{StaticResource Brush.Zinc900}" BorderBrush="{StaticResource Brush.Zinc800}" BorderThickness="1" CornerRadius="12" Padding="18">
                 <StackPanel>
-                    <TextBlock Text="1. Pasta de Destino (Pendrive, HD Externo ou 2º Disco)" FontSize="14.5" FontWeight="Bold" Foreground="#FAFAFA" />
+                    <TextBlock Text="1. Pasta de Destino (Pendrive, HD Externo ou 2º Disco)" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource Brush.Zinc50}" />
                     <Grid Margin="0,10,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0" Text="{Binding DestinationFolder, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="#111114" Foreground="#FAFAFA" BorderBrush="#3F3F46" BorderThickness="1"
+                        <TextBox AutomationProperties.Name="Pasta de destino do backup" Grid.Column="0" Text="{Binding DestinationFolder, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="{StaticResource Brush.Hex111114}" Foreground="{StaticResource Brush.Zinc50}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
                                  Padding="12,9" FontSize="13" Margin="0,0,10,0" />
                         <Button Grid.Column="1" Content="📁 Escolher Pasta"
                                 Click="OnChooseDestinationClick"
                                 Style="{StaticResource FlatButtonStyle}"
-                                Background="#27272A" Foreground="#E4E4E7" BorderBrush="#3F3F46" BorderThickness="1"
+                                Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc200}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
                                 FontSize="12.5" FontWeight="SemiBold" Padding="14,9" />
                     </Grid>
 
-                    <Border Background="#451A03" BorderBrush="#B45309" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14"
+                    <Border Background="{StaticResource Brush.Hex451A03}" BorderBrush="{StaticResource Brush.Amber700}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14"
                             Visibility="{Binding IsOnWindowsDriveWarning, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="⚠ Atenção: o caminho escolhido está na mesma unidade do Windows. Salve em um pendrive ou HD externo antes de formatar!"
-                                   Foreground="#FDE68A" FontSize="12.5" TextWrapping="Wrap" />
+                                   Foreground="{StaticResource Brush.Amber200}" FontSize="12.5" TextWrapping="Wrap" />
                     </Border>
 
-                    <TextBlock Text="2. Itens para Incluir no Pacote" FontSize="14.5" FontWeight="Bold" Foreground="#FAFAFA" Margin="0,4,0,8" />
+                    <TextBlock Text="2. Itens para Incluir no Pacote" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource Brush.Zinc50}" Margin="0,4,0,8" />
                     <CheckBox Content="Drivers instalados de terceiros (.inf via pnputil — requer administrador)"
-                              IsChecked="{Binding IncludeDrivers}" Foreground="#E4E4E7" FontSize="13" Margin="0,0,0,8" />
+                              IsChecked="{Binding IncludeDrivers}" Foreground="{StaticResource Brush.Zinc200}" FontSize="13" Margin="0,0,0,8" />
                     <CheckBox Content="Perfis e senhas de redes Wi-Fi salvas (XML com key=clear)"
-                              IsChecked="{Binding IncludeWifi}" Foreground="#E4E4E7" FontSize="13" Margin="0,0,0,16" />
+                              IsChecked="{Binding IncludeWifi}" Foreground="{StaticResource Brush.Zinc200}" FontSize="13" Margin="0,0,0,16" />
 
                     <Button Content="💾 Gerar Pacote HUB-Backup Agora"
                             Command="{Binding CreateBackupCommand}"
                             Style="{StaticResource FlatButtonStyle}"
-                            Background="#059669" Foreground="#FFFFFF"
+                            Background="{StaticResource Brush.Emerald600}" Foreground="{StaticResource Brush.White}"
                             FontSize="13.5" FontWeight="Bold" Padding="18,11" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
@@ -182,22 +182,22 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="14">
+            <Border Grid.Column="0" Background="{StaticResource Brush.Zinc900}" BorderBrush="{StaticResource Brush.Zinc800}" BorderThickness="1" CornerRadius="12" Padding="14">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Text="Backups Encontrados" FontSize="14.5" FontWeight="Bold" Foreground="#FAFAFA" Margin="0,0,0,10" />
-                    <ListBox Grid.Row="1" ItemsSource="{Binding FoundBackups}" SelectedItem="{Binding SelectedBackup}"
+                    <TextBlock Grid.Row="0" Text="Backups Encontrados" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource Brush.Zinc50}" Margin="0,0,0,10" />
+                    <ListBox AutomationProperties.Name="Backups encontrados" Grid.Row="1" ItemsSource="{Binding FoundBackups}" SelectedItem="{Binding SelectedBackup}"
                              Background="Transparent" BorderThickness="0">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#202026" BorderBrush="#2E2E36" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
+                                <Border Background="{StaticResource Brush.Hex202026}" BorderBrush="{StaticResource Brush.Hex2E2E36}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,8">
                                     <StackPanel>
-                                        <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="#FAFAFA" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding HardwareSummary}" FontSize="12" Foreground="#A1A1AA" Margin="0,2,0,0" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding ContentsSummary}" FontSize="12" Foreground="#A5B4FC" Margin="0,4,0,0" />
+                                        <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc50}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding HardwareSummary}" FontSize="12" Foreground="{StaticResource Brush.Zinc400}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding ContentsSummary}" FontSize="12" Foreground="{StaticResource Brush.Indigo300}" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -206,29 +206,29 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2" Background="#18181B" BorderBrush="#27272A" BorderThickness="1" CornerRadius="12" Padding="16">
+            <Border Grid.Column="2" Background="{StaticResource Brush.Zinc900}" BorderBrush="{StaticResource Brush.Zinc800}" BorderThickness="1" CornerRadius="12" Padding="16">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
                     <StackPanel Visibility="{Binding HasSelectedBackup, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{Binding SelectedBackup.Title}" FontSize="16" FontWeight="Bold" Foreground="#FAFAFA" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding SelectedBackup.HardwareSummary}" FontSize="12.5" Foreground="#A1A1AA" Margin="0,4,0,12" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBackup.Title}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Brush.Zinc50}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectedBackup.HardwareSummary}" FontSize="12.5" Foreground="{StaticResource Brush.Zinc400}" Margin="0,4,0,12" TextWrapping="Wrap" />
 
-                        <Border Background="#451A03" BorderBrush="#B45309" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12"
+                        <Border Background="{StaticResource Brush.Hex451A03}" BorderBrush="{StaticResource Brush.Amber700}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12"
                                 Visibility="{Binding HasHardwareWarning, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{Binding SelectedBackup.HardwareWarning}" Foreground="#FDE68A" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SelectedBackup.HardwareWarning}" Foreground="{StaticResource Brush.Amber200}" FontSize="12" TextWrapping="Wrap" />
                         </Border>
 
-                        <TextBlock Text="{Binding SelectedBackup.ContentsSummary}" FontSize="13" Foreground="#A5B4FC" Margin="0,0,0,14" />
+                        <TextBlock Text="{Binding SelectedBackup.ContentsSummary}" FontSize="13" Foreground="{StaticResource Brush.Indigo300}" Margin="0,0,0,14" />
 
                         <Button Content="🧩 Restaurar Todos os Drivers"
                                 Command="{Binding RestoreDriversCommand}"
                                 Style="{StaticResource FlatButtonStyle}"
-                                Background="#4F46E5" Foreground="#FFFFFF"
+                                Background="{StaticResource Brush.Indigo600}" Foreground="{StaticResource Brush.White}"
                                 FontSize="13" FontWeight="SemiBold" Padding="14,10" Margin="0,0,0,10" HorizontalAlignment="Stretch" />
 
                         <Button Content="📶 Restaurar Perfis e Senhas Wi-Fi"
                                 Command="{Binding RestoreWifiCommand}"
                                 Style="{StaticResource FlatButtonStyle}"
-                                Background="#059669" Foreground="#FFFFFF"
+                                Background="{StaticResource Brush.Emerald600}" Foreground="{StaticResource Brush.White}"
                                 FontSize="13" FontWeight="SemiBold" Padding="14,10" HorizontalAlignment="Stretch" />
                     </StackPanel>
                 </ScrollViewer>

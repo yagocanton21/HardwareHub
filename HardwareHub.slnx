@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HardwareHub/HardwareHub.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HardwareHub.Tests/HardwareHub.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -184,7 +184,7 @@ public class Phase7AppsCatalogTests
     public void AppsCatalogView_RendersCleanlyOnStaDispatcher()
     {
         Exception? renderEx = null;
-        var thread = new Thread(() =>
+        WpfTestHost.RunOnWpfThread(() =>
         {
             try
             {
@@ -201,9 +201,6 @@ public class Phase7AppsCatalogTests
                 renderEx = ex;
             }
         });
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
 
         Assert.Null(renderEx);
     }

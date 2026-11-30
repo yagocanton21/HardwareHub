@@ -542,8 +542,8 @@ namespace HardwareHub.Services
 
         private static int? GetInterfaceIndex(NetworkInterface nic)
         {
-            try { return nic.GetIPProperties().GetIPv4Properties()?.Index; } catch { }
-            try { return nic.GetIPProperties().GetIPv6Properties()?.Index; } catch { }
+            try { return nic.GetIPProperties().GetIPv4Properties()?.Index; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
+            try { return nic.GetIPProperties().GetIPv6Properties()?.Index; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return null;
         }
 
@@ -592,7 +592,7 @@ namespace HardwareHub.Services
                 RedirectStandardError = true
             };
             using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Não foi possível iniciar o PowerShell.");
-            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
+            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
             string stdout = await proc.StandardOutput.ReadToEndAsync(CancellationToken.None);
             string stderr = await proc.StandardError.ReadToEndAsync(CancellationToken.None);
             await proc.WaitForExitAsync(ct);

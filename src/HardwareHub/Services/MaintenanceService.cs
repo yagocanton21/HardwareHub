@@ -44,7 +44,7 @@ namespace HardwareHub.Services
                     Id = "dism_restore",
                     Title = "Reparo de Imagem do Windows (DISM)",
                     Description = "Restaura e repara a integridade da imagem de componentes do Windows usando o repositório oficial da Microsoft (DISM RestoreHealth).",
-                    Icon = "🩺",
+                    Icon = "📊",
                     ActionButtonText = "Reparar Imagem",
                     AccentColor = "#3B82F6"
                 },
@@ -159,7 +159,7 @@ namespace HardwareHub.Services
                             {
                                 subDir.Delete(true);
                             }
-                            catch { }
+                            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                         }
                     }
                     catch (Exception ex)
@@ -227,7 +227,7 @@ namespace HardwareHub.Services
                             {
                                 await process.WaitForExitAsync();
                             }
-                            catch { }
+                            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                             finally
                             {
                                 System.Windows.Application.Current?.Dispatcher.Invoke(() =>
@@ -281,7 +281,7 @@ namespace HardwareHub.Services
             };
 
             using var process = Process.Start(psi) ?? throw new InvalidOperationException($"Não foi possível iniciar {fileName}.");
-            try { process.StandardInput.Close(); } catch { }
+            try { process.StandardInput.Close(); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             var fullOutput = new StringBuilder();
             bool timedOut = false;
@@ -294,7 +294,7 @@ namespace HardwareHub.Services
                 {
                     timedOut = true;
                 }
-                try { process.Kill(entireProcessTree: true); } catch { }
+                try { process.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             });
 
             var outTask = Task.Run(() => ReadDecodedStream(process.StandardOutput.BaseStream, line =>

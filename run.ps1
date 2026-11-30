@@ -23,9 +23,9 @@ $proj = "$PSScriptRoot\src\HardwareHub\HardwareHub.csproj"
 if (-not (Test-Path $proj)) { $proj = "$PSScriptRoot\HardwareHub.csproj" }
 dotnet build $proj -c Debug --nologo
 
-$exe = "$PSScriptRoot\src\HardwareHub\bin\Debug\net9.0-windows\win-x64\HardwareHub.exe"
+$exe = "$PSScriptRoot\src\HardwareHub\bin\Debug\net10.0-windows\win-x64\HardwareHub.exe"
 if (-not (Test-Path $exe)) {
-    $exe = "$PSScriptRoot\bin\Debug\net9.0-windows\win-x64\HardwareHub.exe"
+    $exe = "$PSScriptRoot\bin\Debug\net10.0-windows\win-x64\HardwareHub.exe"
 }
 
 Write-Host "[3/3] Iniciando o Hardware HUB como Administrador..." -ForegroundColor Cyan

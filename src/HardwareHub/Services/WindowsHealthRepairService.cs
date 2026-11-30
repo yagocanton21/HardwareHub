@@ -171,7 +171,7 @@ namespace HardwareHub.Services
                 report.ClockDelta = await GetClockDeltaAsync(ct);
             }
             catch (OperationCanceledException) { throw; }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             progress?.Report("Verificando banco de dados WMI...");
             var wmiRes = await RunProcessAsync(
@@ -308,7 +308,7 @@ namespace HardwareHub.Services
                 int sessionId = Process.GetCurrentProcess().SessionId;
                 foreach (var proc in Process.GetProcessesByName("explorer").Where(p => p.SessionId == sessionId))
                 {
-                    try { proc.Kill(); proc.WaitForExit(4000); } catch { }
+                    try { proc.Kill(); proc.WaitForExit(4000); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                     finally { proc.Dispose(); }
                 }
 
@@ -321,7 +321,7 @@ namespace HardwareHub.Services
 
                 if (!Process.GetProcessesByName("explorer").Any(p => p.SessionId == sessionId))
                 {
-                    try { Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true }); } catch { }
+                    try { Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true }); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 }
 
                 log?.Invoke($"Cache de ícones: {deleted} arquivo(s) removido(s), {locked} em uso.");
@@ -380,7 +380,7 @@ namespace HardwareHub.Services
                 await proc.StandardInput.WriteLineAsync("Y");
                 proc.StandardInput.Close();
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             await proc.WaitForExitAsync(ct);
             string output = await proc.StandardOutput.ReadToEndAsync(ct);
@@ -458,7 +458,7 @@ namespace HardwareHub.Services
                     }
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                catch { }
+                catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             }
 
             return null;
@@ -491,7 +491,7 @@ namespace HardwareHub.Services
                         return true;
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return false;
         }
 
@@ -504,7 +504,7 @@ namespace HardwareHub.Services
                 if (sm?.GetValue("BootExecute") is string[] entries)
                     return entries.Any(e => e.Contains("autocheck", StringComparison.OrdinalIgnoreCase) && e.Contains(letter, StringComparison.OrdinalIgnoreCase));
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             return false;
         }
 
@@ -614,7 +614,7 @@ namespace HardwareHub.Services
                 using var proc = Process.Start(psi);
                 if (proc == null) return (-1, string.Empty, string.Empty);
 
-                using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
+                using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
                 Task<string> outTask = onPercent == null
                     ? proc.StandardOutput.ReadToEndAsync(ct)
                     : ReadStreamWithPercentageAsync(proc.StandardOutput, onPercent, ct);

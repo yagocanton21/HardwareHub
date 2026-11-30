@@ -130,13 +130,15 @@ namespace HardwareHub.Services
                             var parsed = ReadUninstallEntry(sub, hive, subPath, subName);
                             if (parsed != null) items.Add(parsed);
                         }
-                        catch
+                        catch (Exception swallowed)
                         {
+                            AppLog.Swallowed(swallowed);
                         }
                     }
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
             }
 
@@ -276,20 +278,44 @@ namespace HardwareHub.Services
 
                 try
                 {
-                    var psi = new ProcessStartInfo(exe, args)
-                    {
-                        UseShellExecute = !silent
-                    };
+                    string? workingDirectory = null;
                     if (Path.IsPathRooted(exe))
                     {
                         string? wd = Path.GetDirectoryName(exe);
-                        if (!string.IsNullOrEmpty(wd) && Directory.Exists(wd)) psi.WorkingDirectory = wd;
+                        if (!string.IsNullOrEmpty(wd) && Directory.Exists(wd)) workingDirectory = wd;
                     }
 
-                    using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Falha ao abrir desinstalador.");
-                    using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
-                    await proc.WaitForExitAsync(ct);
-                    lastExit = proc.ExitCode;
+                    int? unelevatedExit = null;
+                    if (program.IsUserInstall && UnelevatedProcess.IsCurrentProcessElevated())
+                    {
+                        try
+                        {
+                            unelevatedExit = await UnelevatedProcess.RunAsync(exe, args, workingDirectory, ct);
+                        }
+                        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                        {
+                            // Nada foi executado (o desinstalador exige elevação, por exemplo): segue com elevação.
+                            AppLog.Error($"Não foi possível abrir sem elevação o desinstalador de {program.Name}", ex);
+                        }
+                    }
+
+                    if (unelevatedExit.HasValue)
+                    {
+                        lastExit = unelevatedExit.Value;
+                    }
+                    else
+                    {
+                        var psi = new ProcessStartInfo(exe, args)
+                        {
+                            UseShellExecute = !silent,
+                            WorkingDirectory = workingDirectory ?? ""
+                        };
+
+                        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Falha ao abrir desinstalador.");
+                        using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch (Exception swallowed) { AppLog.Swallowed(swallowed); } });
+                        await proc.WaitForExitAsync(ct);
+                        lastExit = proc.ExitCode;
+                    }
                 }
                 catch (OperationCanceledException)
                 {
@@ -627,8 +653,9 @@ namespace HardwareHub.Services
                         Directory.CreateDirectory(backupDir);
                         File.WriteAllText(Path.Combine(backupDir, "info.json"), JsonSerializer.Serialize(backup, JsonOptions));
                     }
-                    catch
+                    catch (Exception swallowed)
                     {
+                        AppLog.Swallowed(swallowed);
                     }
                 }
                 else
@@ -661,8 +688,9 @@ namespace HardwareHub.Services
                             list.Add(info);
                         }
                     }
-                    catch
+                    catch (Exception swallowed)
                     {
+                        AppLog.Swallowed(swallowed);
                     }
                 }
             }
@@ -702,8 +730,9 @@ namespace HardwareHub.Services
                     {
                         File.WriteAllText(Path.Combine(backup.FolderPath, "info.json"), JsonSerializer.Serialize(backup, JsonOptions));
                     }
-                    catch
+                    catch (Exception swallowed)
                     {
+                        AppLog.Swallowed(swallowed);
                     }
                 }
 
@@ -882,8 +911,9 @@ namespace HardwareHub.Services
                 if (RegQueryInfoKey(key.Handle, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, out long ft) == 0 && ft > 0)
                     return DateTime.FromFileTime(ft);
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
             return null;
         }
@@ -911,11 +941,12 @@ namespace HardwareHub.Services
                 foreach (string f in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
                 {
                     if (++counted > maxFiles) break;
-                    try { total += new FileInfo(f).Length; } catch { }
+                    try { total += new FileInfo(f).Length; } catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
             return total;
         }

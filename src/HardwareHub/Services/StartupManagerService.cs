@@ -92,8 +92,9 @@ namespace HardwareHub.Services
                     {
                         EnrichSingle(entry);
                     }
-                    catch
+                    catch (Exception swallowed)
                     {
+                        AppLog.Swallowed(swallowed);
                     }
                 }
             }, ct);
@@ -156,8 +157,9 @@ namespace HardwareHub.Services
                     entries.Add(CreateEntry(Path.GetFileNameWithoutExtension(file), file, origin, approvedKey, fileName));
                 }
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
         }
 
@@ -213,8 +215,9 @@ namespace HardwareHub.Services
                     fileDescription = CleanString(vi.FileDescription);
                     companyName = CleanString(vi.CompanyName);
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
             }
 
@@ -333,8 +336,9 @@ namespace HardwareHub.Services
                             .FirstOrDefault(File.Exists);
                         if (latest != null) return latest;
                     }
-                    catch
+                    catch (Exception swallowed)
                     {
+                        AppLog.Swallowed(swallowed);
                     }
                 }
             }
@@ -358,8 +362,9 @@ namespace HardwareHub.Services
                     string candidate = Path.Combine(Environment.ExpandEnvironmentVariables(dir.Trim()), fileName);
                     if (File.Exists(candidate)) return candidate;
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
             }
             return null;

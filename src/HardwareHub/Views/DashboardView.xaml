@@ -1,0 +1,347 @@
+<UserControl x:Class="HardwareHub.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <!-- Header -->
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="Painel de Controle" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                <TextBlock Text="Monitoramento de telemetria em tempo real e atalhos rápidos" FontSize="12" Foreground="{StaticResource Brush.Zinc400}" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <!-- Banner de Atualização Automática Disponível -->
+            <Border Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}"
+                    Background="{StaticResource Brush.Hex1E1B4B}" BorderBrush="{StaticResource Brush.Indigo500}" BorderThickness="1" CornerRadius="10"
+                    Padding="16,12" Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🚀 Nova versão disponível!" FontWeight="Bold" Foreground="{StaticResource Brush.Indigo400}" FontSize="14" />
+                            <Border Background="{StaticResource Brush.Indigo900}" CornerRadius="4" Padding="6,2" Margin="8,0,0,0">
+                                <TextBlock Text="{Binding LatestVersionText}" FontSize="11" Foreground="{StaticResource Brush.Indigo200}" FontWeight="Bold" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding UpdateChangelogSummary}" Foreground="{StaticResource Brush.Indigo300}" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                        <ProgressBar AutomationProperties.Name="Progresso do download da atualização" Value="{Binding UpdateDownloadProgress}" Maximum="100" Height="4" Margin="0,8,0,0"
+                                     Visibility="{Binding IsDownloadingUpdate, Converter={StaticResource BoolToVis}}"
+                                     Foreground="{StaticResource Brush.Indigo400}" Background="{StaticResource Brush.Indigo900}" BorderThickness="0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button AutomationProperties.Name="Ver novidades" Command="{Binding OpenWhatsNewCommand}"
+                                Background="{StaticResource Brush.Indigo900}" Foreground="{StaticResource Brush.Indigo100}" FontWeight="SemiBold" FontSize="12"
+                                Padding="12,8" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Margin="0,0,8,0"
+                                ToolTip="Ver lista completa de novidades e correções antes de atualizar">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <TextBlock Text="📋 Ver novidades" />
+                        </Button>
+                        <Button AutomationProperties.Name="{Binding UpdateButtonText}" Command="{Binding ApplyUpdateCommand}" IsEnabled="{Binding CanApplyUpdate}"
+                                Background="{StaticResource Brush.Indigo600}" Foreground="{StaticResource Brush.White}" FontWeight="Bold" FontSize="12"
+                                Padding="16,8" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter />
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <TextBlock Text="{Binding UpdateButtonText}" />
+                        </Button>
+                    </StackPanel>
+                    <Button AutomationProperties.Name="Dispensar aviso" Grid.Column="2" Command="{Binding DismissUpdateBannerCommand}"
+                            Background="Transparent" BorderThickness="0"
+                            Foreground="{StaticResource Brush.Indigo300}" FontSize="14" Cursor="Hand"
+                            Padding="8,6" Margin="8,0,0,0" VerticalAlignment="Center" ToolTip="Dispensar aviso">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="✕" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Grade de Cartões de Destaque -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Cartão CPU -->
+                <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource MetricCardStyle}" Margin="0,0,8,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="{StaticResource Brush.Indigo900}" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="🔥" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="PROCESSADOR (CPU)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Indigo400}" />
+                                <TextBlock Text="{Binding Cpu.Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc100}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,8,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Uso" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" />
+                                <TextBlock Text="{Binding Cpu.FormattedUsage}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Temperatura" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" />
+                                <TextBlock Text="{Binding Cpu.FormattedTemperature}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.Orange500}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ProgressBar AutomationProperties.Name="Uso do processador" Grid.Row="2" Value="{Binding Cpu.UsagePercentage}" Maximum="100" Height="6" Margin="0,8,0,4"
+                                     Foreground="{StaticResource Brush.Indigo500}" Background="{StaticResource Brush.Zinc800}" BorderThickness="0" />
+
+                        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0"
+                                    ToolTip="{Binding Cpu.ClockTooltip}" Cursor="Help">
+                            <TextBlock Text="Clock: " FontSize="11" Foreground="{StaticResource Brush.Zinc500}" />
+                            <TextBlock Text="{Binding Cpu.FormattedClock}" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Cartão GPU -->
+                <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource MetricCardStyle}" Margin="10,0,0,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="{StaticResource Brush.Emerald800}" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="🎮" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="PLACA DE VÍDEO (GPU)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Emerald400}" />
+                                <TextBlock Text="{Binding Gpu.Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc100}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,8,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Uso" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" />
+                                <TextBlock Text="{Binding Gpu.FormattedUsage}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Temperatura" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" />
+                                <TextBlock Text="{Binding Gpu.FormattedTemperature}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.Emerald500}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ProgressBar AutomationProperties.Name="Uso da placa de vídeo" Grid.Row="2" Value="{Binding Gpu.UsagePercentage}" Maximum="100" Height="6" Margin="0,8,0,4"
+                                     Foreground="{StaticResource Brush.Emerald500}" Background="{StaticResource Brush.Zinc800}" BorderThickness="0" />
+
+                        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                            <TextBlock Text="VRAM: " FontSize="11" Foreground="{StaticResource Brush.Zinc500}" />
+                            <TextBlock Text="{Binding Gpu.FormattedVram}" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Cartão Memória RAM -->
+                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource MetricCardStyle}" Margin="0,0,10,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="{StaticResource Brush.Pink900}" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="⚡" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="MEMÓRIA RAM" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Pink400}" />
+                                <TextBlock Text="Memória do Sistema" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc100}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Grid Grid.Row="1" Margin="0,8,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Uso" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" />
+                                <TextBlock Text="{Binding Ram.FormattedUsage}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Capacidade" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" />
+                                <TextBlock Text="{Binding Ram.FormattedCapacity}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc200}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <ProgressBar AutomationProperties.Name="Uso da memória RAM" Grid.Row="2" Value="{Binding Ram.UsagePercentage}" Maximum="100" Height="6" Margin="0,8,0,4"
+                                     Foreground="{StaticResource Brush.Pink500}" Background="{StaticResource Brush.Zinc800}" BorderThickness="0" />
+
+                        <Grid Grid.Row="3" Margin="0,4,0,0">
+                            <Button AutomationProperties.Name="Liberar RAM" Command="{Binding TrimRamQuickCommand}" HorizontalAlignment="Left"
+                                    Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Pink400}" FontWeight="SemiBold" FontSize="11"
+                                    Padding="8,3" BorderThickness="0" Cursor="Hand"
+                                    ToolTip="Reduz o working set ocioso dos processos em segundo plano (EmptyWorkingSet)">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <TextBlock Text="🧹 Liberar RAM" />
+                            </Button>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="Livre: " FontSize="11" Foreground="{StaticResource Brush.Zinc500}" />
+                                <TextBlock Text="{Binding Ram.FreeGb, StringFormat={}{0:F1} GB}" FontSize="11" Foreground="{StaticResource Brush.Zinc400}" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Cartão Armazenamento Rápido -->
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource MetricCardStyle}" Margin="10,0,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Border Background="{StaticResource Brush.Blue900}" CornerRadius="6" Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="💾" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="DISCOS DE ARMAZENAMENTO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Blue400}" />
+                                <TextBlock Text="Unidades Locais" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc100}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Disks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,4">
+                                        <Grid>
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Brush.Zinc200}" />
+                                            <TextBlock Text="{Binding FormattedSpace}" FontSize="11" Foreground="{StaticResource Brush.Zinc500}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <ProgressBar AutomationProperties.Name="Espaço usado no disco" Value="{Binding UsagePercentage}" Maximum="100" Height="5" Margin="0,4,0,0"
+                                                     Foreground="{StaticResource Brush.Blue500}" Background="{StaticResource Brush.Zinc800}" BorderThickness="0" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Banner Informativo de Driver de Sensores (PawnIO) -->
+            <Border Background="{StaticResource Brush.Hex1C1917}" BorderBrush="{StaticResource Brush.Yellow500}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,14"
+                    Visibility="{Binding IsPawnIOMissing, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="⚡ Desbloquear Sensores Térmicos (Driver PawnIO)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Brush.Yellow400}" />
+                        <TextBlock Text="Os sensores térmicos da CPU não foram detectados. Instale o driver assinado PawnIO para tentar desbloqueá-los."
+                                   FontSize="11" Foreground="{StaticResource Brush.Zinc400}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button AutomationProperties.Name="{Binding PawnButtonText}" Grid.Column="1" Command="{Binding InstallPawnIOCommand}"
+                            IsEnabled="{Binding CanInstallPawn}"
+                            Background="{StaticResource Brush.Yellow600}" Foreground="{StaticResource Brush.White}" FontWeight="Bold" FontSize="11"
+                            Padding="14,7" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="{Binding PawnButtonText}" />
+                    </Button>
+                    <Button AutomationProperties.Name="Dispensar aviso" Grid.Column="2" Command="{Binding DismissPawnBannerCommand}"
+                            Background="Transparent" Foreground="{StaticResource Brush.Zinc500}" FontWeight="Bold" FontSize="13"
+                            Padding="8,5" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"
+                            ToolTip="Dispensar aviso">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="✕" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Banner de Ação Rápida para o Downloader -->
+            <Border Background="{StaticResource Brush.Zinc800}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1" CornerRadius="12" Padding="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Center">
+                        <TextBlock Text="Instalador Automático de Programas" FontSize="16" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                        <TextBlock Text="Baixe navegadores, Discord, Steam, VS Code e ferramentas essenciais com 1 clique usando o catálogo do winget."
+                                   FontSize="13" Foreground="{StaticResource Brush.Zinc400}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button AutomationProperties.Name="Abrir Catálogo de Apps" Grid.Column="1" Command="{Binding NavigateCommand}" CommandParameter="Apps"
+                            Background="{StaticResource Brush.Indigo500}" Foreground="{StaticResource Brush.White}" FontWeight="Bold" FontSize="13"
+                            Padding="18,10" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="Abrir Catálogo de Apps ➔" />
+                    </Button>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

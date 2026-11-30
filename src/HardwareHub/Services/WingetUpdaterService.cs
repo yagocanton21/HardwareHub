@@ -1,6 +1,4 @@
-using System.Diagnostics;
 using System.IO;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using HardwareHub.Models;
@@ -50,8 +48,9 @@ namespace HardwareHub.Services
                         }
                     }
                 }
-                catch
+                catch (Exception swallowed)
                 {
+                    AppLog.Swallowed(swallowed);
                 }
                 return _ignoredIds;
             }
@@ -85,8 +84,9 @@ namespace HardwareHub.Services
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 File.WriteAllText(_ignoredPath, JsonSerializer.Serialize(_ignoredIds!.OrderBy(x => x).ToList(), JsonOptions));
             }
-            catch
+            catch (Exception swallowed)
             {
+                AppLog.Swallowed(swallowed);
             }
         }
 
@@ -94,12 +94,11 @@ namespace HardwareHub.Services
             bool includeIgnored = false,
             CancellationToken ct = default)
         {
-            string winget = SoftwareService.GetWingetPath();
-            var (_, stdout) = await RunProcessCaptureAsync(
-                winget,
+            using IDisposable wingetLock = await WingetCli.AcquireLockAsync(ct: ct);
+            var (_, stdout) = await WingetCli.RunAsync(
+                WingetCli.GetPath(),
                 "upgrade --accept-source-agreements --disable-interactivity",
-                onLine: null,
-                ct);
+                ct: ct);
 
             var parsed = ParseUpgradeOutput(stdout);
             if (!includeIgnored)
@@ -124,11 +123,17 @@ namespace HardwareHub.Services
             item.StatusMessage = "Atualizando...";
             try
             {
-                string winget = SoftwareService.GetWingetPath();
                 string sourceArg = string.IsNullOrWhiteSpace(item.Source) ? "" : $" --source \"{item.Source.Replace("\"", "")}\"";
                 string args = $"upgrade --id \"{item.Id}\" -e{sourceArg} --silent --accept-package-agreements --accept-source-agreements --disable-interactivity";
 
-                var (exitCode, stdout) = await RunProcessCaptureAsync(winget, args, logProgress, ct);
+                using IDisposable wingetLock = await WingetCli.AcquireLockAsync(
+                    () => item.StatusMessage = "Aguardando outra instalação...", ct);
+                item.StatusMessage = "Atualizando...";
+                var (exitCode, stdout) = await WingetCli.RunAsync(WingetCli.GetPath(), args, line =>
+                {
+                    // Ignora as animações de progresso do winget.
+                    if (!line.All(c => c is '-' or '\\' or '|' or '/')) logProgress?.Invoke(line);
+                }, ct);
                 uint uCode = unchecked((uint)exitCode);
 
                 bool ok = exitCode == 0 ||
@@ -267,45 +272,6 @@ namespace HardwareHub.Services
             return string.IsNullOrWhiteSpace(lastMeaningful)
                 ? $"Falhou (código 0x{exitCode:X8})."
                 : $"{lastMeaningful} (código 0x{exitCode:X8})";
-        }
-
-        private static async Task<(int ExitCode, string Stdout)> RunProcessCaptureAsync(
-            string fileName,
-            string arguments,
-            Action<string>? onLine,
-            CancellationToken ct)
-        {
-            var psi = new ProcessStartInfo(fileName, arguments)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8
-            };
-
-            using var proc = Process.Start(psi) ?? throw new InvalidOperationException($"Não foi possível iniciar '{fileName}'.");
-            using var reg = ct.Register(() => { try { proc.Kill(entireProcessTree: true); } catch { } });
-
-            var sb = new StringBuilder();
-            var readOut = Task.Run(async () =>
-            {
-                while (await proc.StandardOutput.ReadLineAsync() is { } line)
-                {
-                    sb.AppendLine(line);
-                    if (!string.IsNullOrWhiteSpace(line) && !line.Trim().All(c => c is '-' or '\\' or '|' or '/'))
-                    {
-                        onLine?.Invoke(line.Trim());
-                    }
-                }
-            }, CancellationToken.None);
-
-            var readErr = proc.StandardError.ReadToEndAsync(CancellationToken.None);
-            await proc.WaitForExitAsync(ct);
-            await Task.WhenAll(readOut, readErr);
-
-            return (proc.ExitCode, sb.ToString());
         }
     }
 }

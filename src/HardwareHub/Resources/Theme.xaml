@@ -1,0 +1,160 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Cores compartilhadas por todas as telas. Os nomes seguem a escala do Tailwind;
+         "Hex..." identifica tons fora da escala. -->
+
+    <Color x:Key="Color.Amber500">#F59E0B</Color>
+    <Color x:Key="Color.Cyan500">#06B6D4</Color>
+    <Color x:Key="Color.Emerald400">#34D399</Color>
+    <Color x:Key="Color.Indigo400">#818CF8</Color>
+    <Color x:Key="Color.Indigo500">#6366F1</Color>
+    <Color x:Key="Color.Purple500">#A855F7</Color>
+    <Color x:Key="Color.White">#FFFFFF</Color>
+    <Color x:Key="Color.Hex1F2028">#1F2028</Color>
+    <Color x:Key="Color.Hex2B2318">#2B2318</Color>
+    <Color x:Key="Color.Hex333333">#333333</Color>
+
+    <SolidColorBrush x:Key="Brush.Amber100" Color="#FEF3C7" />
+    <SolidColorBrush x:Key="Brush.Amber200" Color="#FDE68A" />
+    <SolidColorBrush x:Key="Brush.Amber300" Color="#FCD34D" />
+    <SolidColorBrush x:Key="Brush.Amber400" Color="#FBBF24" />
+    <SolidColorBrush x:Key="Brush.Amber500" Color="#F59E0B" />
+    <SolidColorBrush x:Key="Brush.Amber600" Color="#D97706" />
+    <SolidColorBrush x:Key="Brush.Amber700" Color="#B45309" />
+    <SolidColorBrush x:Key="Brush.Amber800" Color="#92400E" />
+    <SolidColorBrush x:Key="Brush.Amber900" Color="#78350F" />
+    <SolidColorBrush x:Key="Brush.Blue300" Color="#93C5FD" />
+    <SolidColorBrush x:Key="Brush.Blue400" Color="#60A5FA" />
+    <SolidColorBrush x:Key="Brush.Blue500" Color="#3B82F6" />
+    <SolidColorBrush x:Key="Brush.Blue600" Color="#2563EB" />
+    <SolidColorBrush x:Key="Brush.Blue800" Color="#1E40AF" />
+    <SolidColorBrush x:Key="Brush.Blue900" Color="#1E3A8A" />
+    <SolidColorBrush x:Key="Brush.Emerald300" Color="#6EE7B7" />
+    <SolidColorBrush x:Key="Brush.Emerald400" Color="#34D399" />
+    <SolidColorBrush x:Key="Brush.Emerald500" Color="#10B981" />
+    <SolidColorBrush x:Key="Brush.Emerald600" Color="#059669" />
+    <SolidColorBrush x:Key="Brush.Emerald800" Color="#065F46" />
+    <SolidColorBrush x:Key="Brush.Emerald900" Color="#064E3B" />
+    <SolidColorBrush x:Key="Brush.Gray400" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="Brush.Green400" Color="#4ADE80" />
+    <SolidColorBrush x:Key="Brush.Indigo100" Color="#E0E7FF" />
+    <SolidColorBrush x:Key="Brush.Indigo200" Color="#C7D2FE" />
+    <SolidColorBrush x:Key="Brush.Indigo300" Color="#A5B4FC" />
+    <SolidColorBrush x:Key="Brush.Indigo400" Color="#818CF8" />
+    <SolidColorBrush x:Key="Brush.Indigo500" Color="#6366F1" />
+    <SolidColorBrush x:Key="Brush.Indigo600" Color="#4F46E5" />
+    <SolidColorBrush x:Key="Brush.Indigo700" Color="#4338CA" />
+    <SolidColorBrush x:Key="Brush.Indigo900" Color="#312E81" />
+    <SolidColorBrush x:Key="Brush.Orange500" Color="#F97316" />
+    <SolidColorBrush x:Key="Brush.Pink400" Color="#F472B6" />
+    <SolidColorBrush x:Key="Brush.Pink500" Color="#EC4899" />
+    <SolidColorBrush x:Key="Brush.Pink600" Color="#DB2777" />
+    <SolidColorBrush x:Key="Brush.Pink900" Color="#831843" />
+    <SolidColorBrush x:Key="Brush.Purple400" Color="#C084FC" />
+    <SolidColorBrush x:Key="Brush.Red100" Color="#FEE2E2" />
+    <SolidColorBrush x:Key="Brush.Red200" Color="#FECACA" />
+    <SolidColorBrush x:Key="Brush.Red300" Color="#FCA5A5" />
+    <SolidColorBrush x:Key="Brush.Red400" Color="#F87171" />
+    <SolidColorBrush x:Key="Brush.Red500" Color="#EF4444" />
+    <SolidColorBrush x:Key="Brush.Red600" Color="#DC2626" />
+    <SolidColorBrush x:Key="Brush.Red700" Color="#B91C1C" />
+    <SolidColorBrush x:Key="Brush.Red800" Color="#991B1B" />
+    <SolidColorBrush x:Key="Brush.Red900" Color="#7F1D1D" />
+    <SolidColorBrush x:Key="Brush.Slate50" Color="#F8FAFC" />
+    <SolidColorBrush x:Key="Brush.Slate100" Color="#F1F5F9" />
+    <SolidColorBrush x:Key="Brush.Slate200" Color="#E2E8F0" />
+    <SolidColorBrush x:Key="Brush.Slate300" Color="#CBD5E1" />
+    <SolidColorBrush x:Key="Brush.Slate400" Color="#94A3B8" />
+    <SolidColorBrush x:Key="Brush.Slate500" Color="#64748B" />
+    <SolidColorBrush x:Key="Brush.Slate600" Color="#475569" />
+    <SolidColorBrush x:Key="Brush.Slate700" Color="#334155" />
+    <SolidColorBrush x:Key="Brush.Slate800" Color="#1E293B" />
+    <SolidColorBrush x:Key="Brush.Violet400" Color="#A78BFA" />
+    <SolidColorBrush x:Key="Brush.White" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Yellow400" Color="#FACC15" />
+    <SolidColorBrush x:Key="Brush.Yellow500" Color="#EAB308" />
+    <SolidColorBrush x:Key="Brush.Yellow600" Color="#CA8A04" />
+    <SolidColorBrush x:Key="Brush.Zinc50" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="Brush.Zinc100" Color="#F4F4F5" />
+    <SolidColorBrush x:Key="Brush.Zinc200" Color="#E4E4E7" />
+    <SolidColorBrush x:Key="Brush.Zinc300" Color="#D4D4D8" />
+    <SolidColorBrush x:Key="Brush.Zinc400" Color="#A1A1AA" />
+    <SolidColorBrush x:Key="Brush.Zinc500" Color="#71717A" />
+    <SolidColorBrush x:Key="Brush.Zinc600" Color="#52525B" />
+    <SolidColorBrush x:Key="Brush.Zinc700" Color="#3F3F46" />
+    <SolidColorBrush x:Key="Brush.Zinc800" Color="#27272A" />
+    <SolidColorBrush x:Key="Brush.Zinc900" Color="#18181B" />
+    <SolidColorBrush x:Key="Brush.Zinc950" Color="#09090B" />
+    <SolidColorBrush x:Key="Brush.Hex0F0F11" Color="#0F0F11" />
+    <SolidColorBrush x:Key="Brush.Hex111114" Color="#111114" />
+    <SolidColorBrush x:Key="Brush.Hex121214" Color="#121214" />
+    <SolidColorBrush x:Key="Brush.Hex121217" Color="#121217" />
+    <SolidColorBrush x:Key="Brush.Hex142923" Color="#142923" />
+    <SolidColorBrush x:Key="Brush.Hex163326" Color="#163326" />
+    <SolidColorBrush x:Key="Brush.Hex172A45" Color="#172A45" />
+    <SolidColorBrush x:Key="Brush.Hex191D26" Color="#191D26" />
+    <SolidColorBrush x:Key="Brush.Hex1B1D26" Color="#1B1D26" />
+    <SolidColorBrush x:Key="Brush.Hex1C1917" Color="#1C1917" />
+    <SolidColorBrush x:Key="Brush.Hex1C1C21" Color="#1C1C21" />
+    <SolidColorBrush x:Key="Brush.Hex1C1C22" Color="#1C1C22" />
+    <SolidColorBrush x:Key="Brush.Hex1C1E27" Color="#1C1E27" />
+    <SolidColorBrush x:Key="Brush.Hex1D1F27" Color="#1D1F27" />
+    <SolidColorBrush x:Key="Brush.Hex1D2029" Color="#1D2029" />
+    <SolidColorBrush x:Key="Brush.Hex1E1B4B" Color="#1E1B4B" />
+    <SolidColorBrush x:Key="Brush.Hex1E2028" Color="#1E2028" />
+    <SolidColorBrush x:Key="Brush.Hex1E2336" Color="#1E2336" />
+    <SolidColorBrush x:Key="Brush.Hex1E2740" Color="#1E2740" />
+    <SolidColorBrush x:Key="Brush.Hex1E2A45" Color="#1E2A45" />
+    <SolidColorBrush x:Key="Brush.Hex1F222D" Color="#1F222D" />
+    <SolidColorBrush x:Key="Brush.Hex1F2432" Color="#1F2432" />
+    <SolidColorBrush x:Key="Brush.Hex202023" Color="#202023" />
+    <SolidColorBrush x:Key="Brush.Hex202025" Color="#202025" />
+    <SolidColorBrush x:Key="Brush.Hex202026" Color="#202026" />
+    <SolidColorBrush x:Key="Brush.Hex222634" Color="#222634" />
+    <SolidColorBrush x:Key="Brush.Hex232142" Color="#232142" />
+    <SolidColorBrush x:Key="Brush.Hex232326" Color="#232326" />
+    <SolidColorBrush x:Key="Brush.Hex242736" Color="#242736" />
+    <SolidColorBrush x:Key="Brush.Hex24533C" Color="#24533C" />
+    <SolidColorBrush x:Key="Brush.Hex252936" Color="#252936" />
+    <SolidColorBrush x:Key="Brush.Hex252938" Color="#252938" />
+    <SolidColorBrush x:Key="Brush.Hex262934" Color="#262934" />
+    <SolidColorBrush x:Key="Brush.Hex262A36" Color="#262A36" />
+    <SolidColorBrush x:Key="Brush.Hex272A36" Color="#272A36" />
+    <SolidColorBrush x:Key="Brush.Hex272B38" Color="#272B38" />
+    <SolidColorBrush x:Key="Brush.Hex282E3E" Color="#282E3E" />
+    <SolidColorBrush x:Key="Brush.Hex2A1C0E" Color="#2A1C0E" />
+    <SolidColorBrush x:Key="Brush.Hex2A2E3B" Color="#2A2E3B" />
+    <SolidColorBrush x:Key="Brush.Hex2B3040" Color="#2B3040" />
+    <SolidColorBrush x:Key="Brush.Hex2C303B" Color="#2C303B" />
+    <SolidColorBrush x:Key="Brush.Hex2C303D" Color="#2C303D" />
+    <SolidColorBrush x:Key="Brush.Hex2D3140" Color="#2D3140" />
+    <SolidColorBrush x:Key="Brush.Hex2E1065" Color="#2E1065" />
+    <SolidColorBrush x:Key="Brush.Hex2E2E33" Color="#2E2E33" />
+    <SolidColorBrush x:Key="Brush.Hex2E2E36" Color="#2E2E36" />
+    <SolidColorBrush x:Key="Brush.Hex2E3240" Color="#2E3240" />
+    <SolidColorBrush x:Key="Brush.Hex2E3548" Color="#2E3548" />
+    <SolidColorBrush x:Key="Brush.Hex31374B" Color="#31374B" />
+    <SolidColorBrush x:Key="Brush.Hex323748" Color="#323748" />
+    <SolidColorBrush x:Key="Brush.Hex343B4E" Color="#343B4E" />
+    <SolidColorBrush x:Key="Brush.Hex3A4052" Color="#3A4052" />
+    <SolidColorBrush x:Key="Brush.Hex3B2D12" Color="#3B2D12" />
+    <SolidColorBrush x:Key="Brush.Hex3B5BFF" Color="#3B5BFF" />
+    <SolidColorBrush x:Key="Brush.Hex3D2614" Color="#3D2614" />
+    <SolidColorBrush x:Key="Brush.Hex3F4454" Color="#3F4454" />
+    <SolidColorBrush x:Key="Brush.Hex450A0A" Color="#450A0A" />
+    <SolidColorBrush x:Key="Brush.Hex451A03" Color="#451A03" />
+    <SolidColorBrush x:Key="Brush.Hex4F5FFF" Color="#4F5FFF" />
+    <SolidColorBrush x:Key="Brush.Hex4F6BFF" Color="#4F6BFF" />
+    <SolidColorBrush x:Key="Brush.Hex9909090B" Color="#9909090B" />
+    <SolidColorBrush x:Key="Brush.HexCC18181B" Color="#CC18181B" />
+
+    <!-- Estilo para Cartões de Métricas -->
+    <Style x:Key="MetricCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource Brush.Hex202023}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Hex2E2E33}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14" />
+    </Style>
+</ResourceDictionary>

@@ -1059,7 +1059,7 @@ public sealed class AppsCatalogViewModel : INotifyPropertyChanged
             _installCts?.Cancel();
             QueueStatusText = "Cancelando fila após a operação atual…";
         }
-        catch { }
+        catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
     }
 
     private void OpenExternalLink(AppCardViewModel card)
@@ -1095,7 +1095,7 @@ public sealed class AppsCatalogViewModel : INotifyPropertyChanged
             await Task.Delay(2000);
             card.CouponCopied = false;
         }
-        catch { }
+        catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
     }
 
     private void ImportWingetFile()

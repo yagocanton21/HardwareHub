@@ -12,8 +12,8 @@
         <!-- DataTemplate compartilhado para Cards de Programa (curados, importados e busca online) -->
         <DataTemplate x:Key="ProgramCardTemplate">
             <Border x:Name="CardRoot"
-                    Background="#1E2028"
-                    BorderBrush="#2C303B"
+                    Background="{StaticResource Brush.Hex1E2028}"
+                    BorderBrush="{StaticResource Brush.Hex2C303B}"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="14"
@@ -37,7 +37,7 @@
 
                         <!-- Container do Icone -->
                         <Border Grid.Column="0" Width="40" Height="40" CornerRadius="9"
-                                Background="#262934" Margin="0,0,12,0" VerticalAlignment="Top">
+                                Background="{StaticResource Brush.Hex262934}" Margin="0,0,12,0" VerticalAlignment="Top">
                             <Grid>
                                 <Image Source="{Binding IconImage}"
                                        Width="30" Height="30"
@@ -47,7 +47,7 @@
                                 <TextBlock Text="{Binding Glyph}"
                                            FontFamily="Segoe MDL2 Assets"
                                            FontSize="20"
-                                           Foreground="#60A5FA"
+                                           Foreground="{StaticResource Brush.Blue400}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -67,32 +67,32 @@
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"
-                                           Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" MaxWidth="165" />
+                                           Foreground="{StaticResource Brush.Slate50}" TextTrimming="CharacterEllipsis" MaxWidth="165" />
 
-                                <Border Background="#282E3E" CornerRadius="4" Padding="5,1" Margin="6,0,0,0"
+                                <Border Background="{StaticResource Brush.Hex282E3E}" CornerRadius="4" Padding="5,1" Margin="6,0,0,0"
                                         VerticalAlignment="Center" ToolTip="{Binding LanguageTooltip}"
                                         Visibility="{Binding HasLanguageBadge, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{Binding LanguageBadge}" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                    <TextBlock Text="{Binding LanguageBadge}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate400}" />
                                 </Border>
 
-                                <Border Width="16" Height="16" CornerRadius="8" Background="#272B38"
+                                <Border Width="16" Height="16" CornerRadius="8" Background="{StaticResource Brush.Hex272B38}"
                                         Margin="6,0,0,0" VerticalAlignment="Center"
                                         ToolTip="{Binding Tip}"
                                         Visibility="{Binding HasTip, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="i" FontSize="10" FontWeight="Bold" Foreground="#94A3B8"
+                                    <TextBlock Text="i" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Brush.Slate400}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                             </StackPanel>
 
                             <!-- Selo dourado "Recomendado pelo canal" (ex: Kaspersky) -->
-                            <Border Background="#3B2D12" BorderBrush="#92400E" BorderThickness="1"
+                            <Border Background="{StaticResource Brush.Hex3B2D12}" BorderBrush="{StaticResource Brush.Amber800}" BorderThickness="1"
                                     CornerRadius="5" Padding="7,2" Margin="0,5,0,0" HorizontalAlignment="Left"
                                     Visibility="{Binding HasHighlight, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="★ Recomendado pelo canal" FontSize="10.5" FontWeight="SemiBold" Foreground="#FBBF24" />
+                                <TextBlock Text="★ Recomendado pelo canal" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Amber400}" />
                             </Border>
 
                             <!-- Subtitulo publisher/ID somente para resultados da busca online -->
-                            <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="#71717A"
+                            <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource Brush.Zinc500}"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
                                        Visibility="{Binding IsOnlineResult, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
@@ -100,21 +100,21 @@
                         <!-- Checkbox circular de selecao -->
                         <Border Grid.Column="2" x:Name="CheckCircle"
                                 Width="20" Height="20" CornerRadius="10"
-                                BorderBrush="#475569" BorderThickness="1.6" Background="Transparent"
+                                BorderBrush="{StaticResource Brush.Slate600}" BorderThickness="1.6" Background="Transparent"
                                 VerticalAlignment="Top" Margin="6,2,0,0"
                                 Visibility="{Binding ShowCheckbox, Converter={StaticResource BoolToVis}}">
-                            <TextBlock x:Name="CheckMark" Text="✓" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF"
+                            <TextBlock x:Name="CheckMark" Text="✓" FontSize="12" FontWeight="Bold" Foreground="{StaticResource Brush.White}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                         </Border>
                     </Grid>
 
                     <!-- Descricao + Destaque promocional -->
                     <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#A1A1AA"
+                        <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{StaticResource Brush.Zinc400}"
                                    TextWrapping="Wrap" LineHeight="17" />
 
                         <TextBlock Text="{Binding HighlightText}" FontSize="12" FontWeight="SemiBold"
-                                   Foreground="#FBBF24" TextWrapping="Wrap" LineHeight="17" Margin="0,8,0,0"
+                                   Foreground="{StaticResource Brush.Amber400}" TextWrapping="Wrap" LineHeight="17" Margin="0,8,0,0"
                                    Visibility="{Binding HasHighlight, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
 
@@ -122,15 +122,15 @@
                     <StackPanel Grid.Row="2">
                         <!-- Barra de progresso quando em instalacao -->
                         <StackPanel Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVis}}" Margin="0,0,0,4">
-                            <ProgressBar IsIndeterminate="True" Height="4" Background="#27272A" Foreground="#3B82F6" BorderThickness="0" Margin="0,0,0,5" />
-                            <TextBlock Text="{Binding InstallStatusText}" FontSize="11" Foreground="#60A5FA" FontWeight="SemiBold" />
+                            <ProgressBar AutomationProperties.Name="Instalação em andamento" IsIndeterminate="True" Height="4" Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Blue500}" BorderThickness="0" Margin="0,0,0,5" />
+                            <TextBlock Text="{Binding InstallStatusText}" FontSize="11" Foreground="{StaticResource Brush.Blue400}" FontWeight="SemiBold" />
                         </StackPanel>
 
                         <!-- Acoes para Cards tipo Link (Kaspersky / DaVinci / Windows ISO) -->
                         <WrapPanel Visibility="{Binding IsLink, Converter={StaticResource BoolToVis}}" Margin="0,2,0,0">
-                            <Button Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            <Button AutomationProperties.Name="{Binding Name, StringFormat='Abrir página de {0}'}" Command="{Binding DataContext.OpenLinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
-                                    Background="#3B82F6" Foreground="#FFFFFF" FontSize="12" FontWeight="SemiBold"
+                                    Background="{StaticResource Brush.Blue500}" Foreground="{StaticResource Brush.White}" FontSize="12" FontWeight="SemiBold"
                                     Padding="12,6" BorderThickness="0" Cursor="Hand" Margin="0,0,8,6">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -139,7 +139,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="lnkBtn" Property="Background" Value="#2563EB" />
+                                                <Setter TargetName="lnkBtn" Property="Background" Value="{StaticResource Brush.Blue600}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -158,11 +158,11 @@
                                 </TextBlock>
                             </Button>
 
-                            <Button Command="{Binding DataContext.CopyCouponCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            <Button AutomationProperties.Name="{Binding CouponButtonText}" Command="{Binding DataContext.CopyCouponCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
                                     Visibility="{Binding HasCoupon, Converter={StaticResource BoolToVis}}"
-                                    Background="#272A36" Foreground="#E2E8F0" FontSize="11.5" FontWeight="SemiBold"
-                                    Padding="11,6" BorderThickness="1" BorderBrush="#3F4454" Cursor="Hand" Margin="0,0,0,6">
+                                    Background="{StaticResource Brush.Hex272A36}" Foreground="{StaticResource Brush.Slate200}" FontSize="11.5" FontWeight="SemiBold"
+                                    Padding="11,6" BorderThickness="1" BorderBrush="{StaticResource Brush.Hex3F4454}" Cursor="Hand" Margin="0,0,0,6">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="cpnBtn" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
@@ -170,7 +170,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="cpnBtn" Property="Background" Value="#323748" />
+                                                <Setter TargetName="cpnBtn" Property="Background" Value="{StaticResource Brush.Hex323748}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -198,20 +198,20 @@
                             <!-- Selo Já instalado com botão Abrir -->
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
                                         Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
-                                <Border HorizontalAlignment="Left" Background="#172A45" BorderBrush="#1E40AF" BorderThickness="1"
+                                <Border HorizontalAlignment="Left" Background="{StaticResource Brush.Hex172A45}" BorderBrush="{StaticResource Brush.Blue800}" BorderThickness="1"
                                         CornerRadius="6" Padding="8,3" Margin="0,0,6,0">
-                                    <TextBlock Text="✓ Já instalado" FontSize="11" FontWeight="SemiBold" Foreground="#60A5FA" />
+                                    <TextBlock Text="✓ Já instalado" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.Blue400}" />
                                 </Border>
                                 <Button Command="{Binding DataContext.LaunchProgramCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         CommandParameter="{Binding}"
                                         Content="Abrir" Cursor="Hand"
-                                        Background="#1E293B" Foreground="#E2E8F0" BorderThickness="1" BorderBrush="#334155"
+                                        Background="{StaticResource Brush.Slate800}" Foreground="{StaticResource Brush.Slate200}" BorderThickness="1" BorderBrush="{StaticResource Brush.Slate700}"
                                         Padding="8,2" FontSize="11" FontWeight="SemiBold"
                                         ToolTip="Abrir este programa no Windows" />
                             </StackPanel>
 
                             <!-- Mensagem de erro caso tenha falhado -->
-                            <TextBlock Text="{Binding InstallStatusText}" FontSize="11" Foreground="#F87171"
+                            <TextBlock Text="{Binding InstallStatusText}" FontSize="11" Foreground="{StaticResource Brush.Red400}"
                                        TextWrapping="Wrap" ToolTip="{Binding InstallStatusText}"
                                        Visibility="{Binding HasFailed, Converter={StaticResource BoolToVis}}" />
 
@@ -230,9 +230,9 @@
                                         </Style.Triggers>
                                     </Style>
                                 </StackPanel.Style>
-                                <TextBlock Text="{Binding TimeEstimateText}" FontSize="11" Foreground="#64748B" />
-                                <TextBlock Text=" · " FontSize="11" Foreground="#475569" />
-                                <TextBlock Text="{Binding SourceBadgeText}" FontSize="11" Foreground="#64748B" />
+                                <TextBlock Text="{Binding TimeEstimateText}" FontSize="11" Foreground="{StaticResource Brush.Slate500}" />
+                                <TextBlock Text=" · " FontSize="11" Foreground="{StaticResource Brush.Slate600}" />
+                                <TextBlock Text="{Binding SourceBadgeText}" FontSize="11" Foreground="{StaticResource Brush.Slate500}" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -241,12 +241,12 @@
 
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding HasHighlight}" Value="True">
-                    <Setter TargetName="CardRoot" Property="BorderBrush" Value="#D97706" />
+                    <Setter TargetName="CardRoot" Property="BorderBrush" Value="{StaticResource Brush.Amber600}" />
                     <Setter TargetName="CardRoot" Property="Background">
                         <Setter.Value>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                <GradientStop Color="#1F2028" Offset="0" />
-                                <GradientStop Color="#2B2318" Offset="1" />
+                                <GradientStop Color="{StaticResource Color.Hex1F2028}" Offset="0" />
+                                <GradientStop Color="{StaticResource Color.Hex2B2318}" Offset="1" />
                             </LinearGradientBrush>
                         </Setter.Value>
                     </Setter>
@@ -256,15 +256,15 @@
                     <Setter TargetName="CardRoot" Property="Cursor" Value="Arrow" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter TargetName="CardRoot" Property="BorderBrush" Value="#3B82F6" />
-                    <Setter TargetName="CardRoot" Property="Background" Value="#1E2740" />
-                    <Setter TargetName="CheckCircle" Property="Background" Value="#3B82F6" />
-                    <Setter TargetName="CheckCircle" Property="BorderBrush" Value="#3B82F6" />
+                    <Setter TargetName="CardRoot" Property="BorderBrush" Value="{StaticResource Brush.Blue500}" />
+                    <Setter TargetName="CardRoot" Property="Background" Value="{StaticResource Brush.Hex1E2740}" />
+                    <Setter TargetName="CheckCircle" Property="Background" Value="{StaticResource Brush.Blue500}" />
+                    <Setter TargetName="CheckCircle" Property="BorderBrush" Value="{StaticResource Brush.Blue500}" />
                     <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsInstalled}" Value="True">
                     <Setter TargetName="CardRoot" Property="Cursor" Value="Arrow" />
-                    <Setter TargetName="CardRoot" Property="Background" Value="#191D26" />
+                    <Setter TargetName="CardRoot" Property="Background" Value="{StaticResource Brush.Hex191D26}" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -287,21 +287,21 @@
 
             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Programas" FontSize="26" FontWeight="Bold" Foreground="#FFFFFF" />
-                    <Border Width="18" Height="18" CornerRadius="9" Background="#262A36" Margin="8,0,0,0"
+                    <TextBlock Text="Programas" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                    <Border Width="18" Height="18" CornerRadius="9" Background="{StaticResource Brush.Hex262A36}" Margin="8,0,0,0"
                             VerticalAlignment="Center"
                             ToolTip="Catálogo oficial curado com ícones reais, suporte a Winget e Microsoft Store.">
-                        <TextBlock Text="i" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"
+                        <TextBlock Text="i" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Slate400}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                 </StackPanel>
                 <TextBlock Text="Instale programas oficiais em poucos cliques, com seleção por kits e instalador silencioso."
-                           FontSize="12.5" Foreground="#94A3B8" Margin="0,4,0,0" TextWrapping="Wrap" />
+                           FontSize="12.5" Foreground="{StaticResource Brush.Slate400}" Margin="0,4,0,0" TextWrapping="Wrap" />
             </StackPanel>
 
             <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                 <!-- Pill Status Winget -->
-                <Button Command="{Binding RepairWingetCommand}" Cursor="Hand" BorderThickness="0" Padding="0" Margin="0,0,8,0">
+                <Button AutomationProperties.Name="{Binding WingetBadgeText}" Command="{Binding RepairWingetCommand}" Cursor="Hand" BorderThickness="0" Padding="0" Margin="0,0,8,0">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Setter Property="IsEnabled" Value="False" />
@@ -317,12 +317,12 @@
                             <Border x:Name="wgPill" CornerRadius="8" Padding="11,6" BorderThickness="1">
                                 <Border.Style>
                                     <Style TargetType="Border">
-                                        <Setter Property="Background" Value="#163326" />
-                                        <Setter Property="BorderBrush" Value="#24533C" />
+                                        <Setter Property="Background" Value="{StaticResource Brush.Hex163326}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Hex24533C}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsWingetReady}" Value="False">
-                                                <Setter Property="Background" Value="#3D2614" />
-                                                <Setter Property="BorderBrush" Value="#92400E" />
+                                                <Setter Property="Background" Value="{StaticResource Brush.Hex3D2614}" />
+                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Amber800}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -330,10 +330,10 @@
                                 <TextBlock Text="{Binding WingetBadgeText}" FontSize="11.5" FontWeight="SemiBold">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="#4ADE80" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Green400}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsWingetReady}" Value="False">
-                                                    <Setter Property="Foreground" Value="#FBBF24" />
+                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Amber400}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -345,22 +345,22 @@
                 </Button>
 
                 <!-- Pill X de Y ja instalados -->
-                <Border Background="#1F2432" BorderBrush="#2E3548" BorderThickness="1" CornerRadius="8"
+                <Border Background="{StaticResource Brush.Hex1F2432}" BorderBrush="{StaticResource Brush.Hex2E3548}" BorderThickness="1" CornerRadius="8"
                         Padding="11,6" Margin="0,0,8,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding InstalledCounterText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" />
+                    <TextBlock Text="{Binding InstalledCounterText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate400}" />
                 </Border>
 
                 <!-- Botao Importar Lista / .ubundle -->
-                <Button Command="{Binding ImportWingetFileCommand}" Cursor="Hand" BorderThickness="0" Padding="10,6" Margin="0,0,8,0"
+                <Button AutomationProperties.Name="Importar" Command="{Binding ImportWingetFileCommand}" Cursor="Hand" BorderThickness="0" Padding="10,6" Margin="0,0,8,0"
                         ToolTip="Importar lista (.ubundle do UniGetUI, .json do Winget ou .txt)">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="impB" Background="#252938" BorderBrush="#343B4E" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                                <TextBlock Text="📥 Importar" FontSize="11.5" FontWeight="SemiBold" Foreground="#CBD5E1" />
+                            <Border x:Name="impB" Background="{StaticResource Brush.Hex252938}" BorderBrush="{StaticResource Brush.Hex343B4E}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <TextBlock Text="📥 Importar" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate300}" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="impB" Property="Background" Value="#31374B" />
+                                    <Setter TargetName="impB" Property="Background" Value="{StaticResource Brush.Hex31374B}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -368,16 +368,16 @@
                 </Button>
 
                 <!-- Botao Reverificar Instalados -->
-                <Button Command="{Binding RefreshStatusCommand}" Cursor="Hand" BorderThickness="0" Padding="10,6"
+                <Button AutomationProperties.Name="Verificar novamente quais programas já estão instalados" Command="{Binding RefreshStatusCommand}" Cursor="Hand" BorderThickness="0" Padding="10,6"
                         ToolTip="Verificar novamente quais programas já estão instalados">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="refB" Background="#252938" BorderBrush="#343B4E" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                                <TextBlock Text="↻" FontSize="13" FontWeight="Bold" Foreground="#CBD5E1" />
+                            <Border x:Name="refB" Background="{StaticResource Brush.Hex252938}" BorderBrush="{StaticResource Brush.Hex343B4E}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <TextBlock Text="↻" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Brush.Slate300}" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="refB" Property="Background" Value="#31374B" />
+                                    <Setter TargetName="refB" Property="Background" Value="{StaticResource Brush.Hex31374B}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -387,7 +387,7 @@
         </Grid>
 
         <!-- BARRA DE BUSCA GLOBAL (Filtra localmente + busca ao vivo no Winget e Microsoft Store) -->
-        <Border Grid.Row="1" Background="#1D1F27" BorderBrush="#2C303D" BorderThickness="1"
+        <Border Grid.Row="1" Background="{StaticResource Brush.Hex1D1F27}" BorderBrush="{StaticResource Brush.Hex2C303D}" BorderThickness="1"
                 CornerRadius="10" Padding="14,4" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -396,12 +396,12 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Text="🔍" FontSize="13" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0" />
-                <TextBox Grid.Column="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
-                         Background="Transparent" Foreground="#F8FAFC" BorderThickness="0"
-                         FontSize="13" VerticalContentAlignment="Center" CaretBrush="#FFFFFF" Padding="0,7" />
+                <TextBlock Grid.Column="0" Text="🔍" FontSize="13" Foreground="{StaticResource Brush.Slate500}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBox AutomationProperties.Name="Buscar programas" Grid.Column="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                         Background="Transparent" Foreground="{StaticResource Brush.Slate50}" BorderThickness="0"
+                         FontSize="13" VerticalContentAlignment="Center" CaretBrush="{StaticResource Brush.White}" Padding="0,7" />
                 <TextBlock Grid.Column="1" Text="Procure qualquer programa pelo nome (ex.: vlc, gimp, zoom)..."
-                           FontSize="13" Foreground="#64748B" VerticalAlignment="Center" IsHitTestVisible="False">
+                           FontSize="13" Foreground="{StaticResource Brush.Slate500}" VerticalAlignment="Center" IsHitTestVisible="False">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -414,16 +414,16 @@
                     </TextBlock.Style>
                 </TextBlock>
 
-                <Button Grid.Column="2" Command="{Binding ClearSearchCommand}" Cursor="Hand" BorderThickness="0" Padding="6,4"
+                <Button AutomationProperties.Name="Limpar busca" Grid.Column="2" Command="{Binding ClearSearchCommand}" Cursor="Hand" BorderThickness="0" Padding="6,4"
                         Visibility="{Binding HasSearchQuery, Converter={StaticResource BoolToVis}}">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="clr" Background="#2A2E3B" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                <TextBlock Text="✕" FontSize="11" Foreground="#94A3B8" />
+                            <Border x:Name="clr" Background="{StaticResource Brush.Hex2A2E3B}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <TextBlock Text="✕" FontSize="11" Foreground="{StaticResource Brush.Slate400}" />
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="clr" Property="Background" Value="#3A4052" />
+                                    <Setter TargetName="clr" Property="Background" Value="{StaticResource Brush.Hex3A4052}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -443,24 +443,24 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Kits prontos" FontSize="13.5" FontWeight="SemiBold" Foreground="#F1F5F9" />
-                        <Border Width="16" Height="16" CornerRadius="8" Background="#252936" Margin="7,0,10,0"
+                        <TextBlock Text="Kits prontos" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate100}" />
+                        <Border Width="16" Height="16" CornerRadius="8" Background="{StaticResource Brush.Hex252936}" Margin="7,0,10,0"
                                 ToolTip="Clique em um kit para marcar ou desmarcar todos os programas recomendados daquele perfil.">
-                            <TextBlock Text="i" FontSize="10" FontWeight="Bold" Foreground="#94A3B8"
+                            <TextBlock Text="i" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Brush.Slate400}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
-                        <TextBlock Text="{Binding SelectionSummaryText}" FontSize="12.5" Foreground="#64748B" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding SelectionSummaryText}" FontSize="12.5" Foreground="{StaticResource Brush.Slate500}" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <Button Grid.Column="1" Command="{Binding ClearSelectionCommand}" Cursor="Hand" BorderThickness="0" Padding="11,5">
+                    <Button AutomationProperties.Name="Desmarcar tudo" Grid.Column="1" Command="{Binding ClearSelectionCommand}" Cursor="Hand" BorderThickness="0" Padding="11,5">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="desB" Background="#1F222D" BorderBrush="#2E3240" BorderThickness="1" CornerRadius="14" Padding="{TemplateBinding Padding}">
-                                    <TextBlock Text="✕  Desmarcar tudo" FontSize="11.5" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                <Border x:Name="desB" Background="{StaticResource Brush.Hex1F222D}" BorderBrush="{StaticResource Brush.Hex2E3240}" BorderThickness="1" CornerRadius="14" Padding="{TemplateBinding Padding}">
+                                    <TextBlock Text="✕  Desmarcar tudo" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate400}" />
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="desB" Property="Background" Value="#2B3040" />
+                                        <Setter TargetName="desB" Property="Background" Value="{StaticResource Brush.Hex2B3040}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -477,13 +477,13 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Button Command="{Binding DataContext.ToggleKitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            <Button AutomationProperties.Name="{Binding Name, StringFormat='Selecionar kit {0}'}" Command="{Binding DataContext.ToggleKitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
                                     ToolTip="{Binding ProgramNamesSummary}"
                                     BorderThickness="0" Padding="0" Cursor="Hand" Margin="0,0,10,10" HorizontalContentAlignment="Stretch">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="kitBorder" Background="#1E2028" BorderBrush="#2C303B" BorderThickness="1"
+                                        <Border x:Name="kitBorder" Background="{StaticResource Brush.Hex1E2028}" BorderBrush="{StaticResource Brush.Hex2C303B}" BorderThickness="1"
                                                 CornerRadius="12" Padding="13,12">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
@@ -492,27 +492,27 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <Border Grid.Column="0" Width="34" Height="34" CornerRadius="9"
-                                                        Background="#3B5BFF" VerticalAlignment="Top" Margin="0,0,12,0">
+                                                        Background="{StaticResource Brush.Hex3B5BFF}" VerticalAlignment="Top" Margin="0,0,12,0">
                                                     <TextBlock Text="{Binding IconGlyph}" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                                               Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                               Foreground="{StaticResource Brush.White}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
 
                                                 <StackPanel Grid.Column="1">
-                                                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Bold" Foreground="#F8FAFC" />
-                                                    <TextBlock Text="{Binding ProgramCountText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#60A5FA" Margin="0,1,0,4" />
-                                                    <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="#94A3B8"
+                                                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource Brush.Slate50}" />
+                                                    <TextBlock Text="{Binding ProgramCountText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Blue400}" Margin="0,1,0,4" />
+                                                    <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{StaticResource Brush.Slate400}"
                                                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="34" LineHeight="16" />
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="kitBorder" Property="BorderBrush" Value="#4F6BFF" />
-                                                <Setter TargetName="kitBorder" Property="Background" Value="#222634" />
+                                                <Setter TargetName="kitBorder" Property="BorderBrush" Value="{StaticResource Brush.Hex4F6BFF}" />
+                                                <Setter TargetName="kitBorder" Property="Background" Value="{StaticResource Brush.Hex222634}" />
                                             </Trigger>
                                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                <Setter TargetName="kitBorder" Property="BorderBrush" Value="#3B82F6" />
-                                                <Setter TargetName="kitBorder" Property="Background" Value="#1E2A45" />
+                                                <Setter TargetName="kitBorder" Property="BorderBrush" Value="{StaticResource Brush.Blue500}" />
+                                                <Setter TargetName="kitBorder" Property="Background" Value="{StaticResource Brush.Hex1E2A45}" />
                                             </DataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -531,23 +531,23 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Button Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            <Button AutomationProperties.Name="{Binding Label}" Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}"
                                     Cursor="Hand" BorderThickness="0" Padding="0" Margin="0,0,7,8">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
-                                        <Border x:Name="chipB" Background="#1D2029" BorderBrush="#2C303D" BorderThickness="1"
+                                        <Border x:Name="chipB" Background="{StaticResource Brush.Hex1D2029}" BorderBrush="{StaticResource Brush.Hex2C303D}" BorderThickness="1"
                                                 CornerRadius="14" Padding="13,5">
-                                            <TextBlock x:Name="chipT" Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" />
+                                            <TextBlock x:Name="chipT" Text="{Binding Label}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate400}" />
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="chipB" Property="BorderBrush" Value="#4F6BFF" />
+                                                <Setter TargetName="chipB" Property="BorderBrush" Value="{StaticResource Brush.Hex4F6BFF}" />
                                             </Trigger>
                                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                <Setter TargetName="chipB" Property="Background" Value="#4F5FFF" />
-                                                <Setter TargetName="chipB" Property="BorderBrush" Value="#6366F1" />
-                                                <Setter TargetName="chipT" Property="Foreground" Value="#FFFFFF" />
+                                                <Setter TargetName="chipB" Property="Background" Value="{StaticResource Brush.Hex4F5FFF}" />
+                                                <Setter TargetName="chipB" Property="BorderBrush" Value="{StaticResource Brush.Indigo500}" />
+                                                <Setter TargetName="chipT" Property="Foreground" Value="{StaticResource Brush.White}" />
                                             </DataTrigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -569,11 +569,11 @@
                 </ItemsControl>
 
                 <!-- ESTADO VAZIO NO CATALOGO CURADO (Quando busca algo que nao esta nos 59 itens) -->
-                <Border Background="#1B1D26" BorderBrush="#2D3140" BorderThickness="1" CornerRadius="10"
+                <Border Background="{StaticResource Brush.Hex1B1D26}" BorderBrush="{StaticResource Brush.Hex2D3140}" BorderThickness="1" CornerRadius="10"
                         Padding="18" Margin="0,4,10,12"
                         Visibility="{Binding HasLocalEmptyState, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="Nenhum item correspondente na lista curada. Buscando automaticamente nos repositórios oficiais do Winget e da Microsoft Store abaixo…"
-                               FontSize="12.5" Foreground="#94A3B8" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                               FontSize="12.5" Foreground="{StaticResource Brush.Slate400}" HorizontalAlignment="Center" TextWrapping="Wrap" />
                 </Border>
 
                 <!-- RESULTADOS AO VIVO DO WINGET + MICROSOFT STORE -->
@@ -584,16 +584,16 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="No catálogo oficial do Winget &amp; Microsoft Store"
-                                   FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" />
-                        <TextBlock Grid.Column="1" Text="{Binding OnlineSearchBanner}" FontSize="11.5" Foreground="#64748B" />
+                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate200}" />
+                        <TextBlock Grid.Column="1" Text="{Binding OnlineSearchBanner}" FontSize="11.5" Foreground="{StaticResource Brush.Slate500}" />
                     </Grid>
 
-                    <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,10,10" Background="#27272A" Foreground="#3B82F6" BorderThickness="0"
+                    <ProgressBar AutomationProperties.Name="Busca online em andamento" IsIndeterminate="True" Height="3" Margin="0,0,10,10" Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Blue500}" BorderThickness="0"
                                  Visibility="{Binding IsSearchingOnline, Converter={StaticResource BoolToVis}}" />
 
                     <!-- Subgrupo Microsoft Store -->
                     <StackPanel Visibility="{Binding HasOnlineStoreApps, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
-                        <TextBlock Text="Microsoft Store" FontSize="12" FontWeight="SemiBold" Foreground="#60A5FA" Margin="0,0,0,8" />
+                        <TextBlock Text="Microsoft Store" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Brush.Blue400}" Margin="0,0,0,8" />
                         <ItemsControl x:Name="OnlineStoreItemsControl"
                                       ItemsSource="{Binding OnlineStoreApps}"
                                       ItemTemplate="{StaticResource ProgramCardTemplate}">
@@ -607,7 +607,7 @@
 
                     <!-- Subgrupo Winget -->
                     <StackPanel Visibility="{Binding HasOnlineWingetApps, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="Winget" FontSize="12" FontWeight="SemiBold" Foreground="#60A5FA" Margin="0,0,0,8" />
+                        <TextBlock Text="Winget" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Brush.Blue400}" Margin="0,0,0,8" />
                         <ItemsControl x:Name="OnlineWingetItemsControl"
                                       ItemsSource="{Binding OnlineWingetApps}"
                                       ItemTemplate="{StaticResource ProgramCardTemplate}">
@@ -623,7 +623,7 @@
         </ScrollViewer>
 
         <!-- RODAPE FIXO (Sticky Action Bar identica ao HUB Pro) -->
-        <Border Grid.Row="3" Background="#1C1E27" BorderBrush="#2E3240" BorderThickness="1"
+        <Border Grid.Row="3" Background="{StaticResource Brush.Hex1C1E27}" BorderBrush="{StaticResource Brush.Hex2E3240}" BorderThickness="1"
                 CornerRadius="12" Padding="16,11" Margin="0,10,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -634,7 +634,7 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
                     <!-- Mensagem padrao quando nao esta instalando -->
                     <StackPanel>
-                        <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="#F1F5F9">
+                        <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Slate100}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Text" Value="{Binding SelectionSummaryText}" />
@@ -651,47 +651,47 @@
                         </TextBlock>
 
                         <TextBlock Text="⚠ 7-Zip e WinRAR selecionados juntos — normalmente basta escolher um deles."
-                                   FontSize="11.5" Foreground="#FBBF24" Margin="0,3,0,0"
+                                   FontSize="11.5" Foreground="{StaticResource Brush.Amber400}" Margin="0,3,0,0"
                                    Visibility="{Binding HasArchiveConflictWarning, Converter={StaticResource BoolToVis}}" />
 
-                        <ProgressBar Value="{Binding QueueProgressPercent, Mode=OneWay}" Maximum="100" Height="4"
-                                     Background="#272A36" Foreground="#3B82F6" BorderThickness="0" Margin="0,6,0,0"
+                        <ProgressBar AutomationProperties.Name="Progresso da fila de instalação" Value="{Binding QueueProgressPercent, Mode=OneWay}" Maximum="100" Height="4"
+                                     Background="{StaticResource Brush.Hex272A36}" Foreground="{StaticResource Brush.Blue500}" BorderThickness="0" Margin="0,6,0,0"
                                      Visibility="{Binding IsInstallingQueue, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Command="{Binding CancelQueueCommand}" Cursor="Hand" BorderThickness="0" Padding="14,8" Margin="0,0,8,0"
+                    <Button AutomationProperties.Name="Parar fila" Command="{Binding CancelQueueCommand}" Cursor="Hand" BorderThickness="0" Padding="14,8" Margin="0,0,8,0"
                             Visibility="{Binding IsInstallingQueue, Converter={StaticResource BoolToVis}}">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="stopB" Background="#7F1D1D" CornerRadius="10" Padding="{TemplateBinding Padding}">
-                                    <TextBlock Text="Parar fila" FontSize="12.5" FontWeight="SemiBold" Foreground="#FECACA" />
+                                <Border x:Name="stopB" Background="{StaticResource Brush.Red900}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                    <TextBlock Text="Parar fila" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Red200}" />
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="stopB" Property="Background" Value="#991B1B" />
+                                        <Setter TargetName="stopB" Property="Background" Value="{StaticResource Brush.Red800}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
 
-                    <Button Command="{Binding InstallSelectedCommand}" Cursor="Hand" BorderThickness="0" Padding="18,9">
+                    <Button AutomationProperties.Name="{Binding InstallButtonLabel}" Command="{Binding InstallSelectedCommand}" Cursor="Hand" BorderThickness="0" Padding="18,9">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="instB" Background="#4F5FFF" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                <Border x:Name="instB" Background="{StaticResource Brush.Hex4F5FFF}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="⬇  " FontSize="12" Foreground="#FFFFFF" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding InstallButtonLabel}" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center" />
+                                        <TextBlock Text="⬇  " FontSize="12" Foreground="{StaticResource Brush.White}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding InstallButtonLabel}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Brush.White}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="instB" Property="Background" Value="#6366F1" />
+                                        <Setter TargetName="instB" Property="Background" Value="{StaticResource Brush.Indigo500}" />
                                     </Trigger>
                                     <Trigger Property="IsEnabled" Value="False">
-                                        <Setter TargetName="instB" Property="Background" Value="#242736" />
+                                        <Setter TargetName="instB" Property="Background" Value="{StaticResource Brush.Hex242736}" />
                                         <Setter Property="Opacity" Value="0.65" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>

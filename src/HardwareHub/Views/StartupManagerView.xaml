@@ -34,9 +34,9 @@
         </Style>
 
         <Style x:Key="FilterPillStyle" TargetType="Button">
-            <Setter Property="Background" Value="#202023" />
-            <Setter Property="Foreground" Value="#A1A1AA" />
-            <Setter Property="BorderBrush" Value="#2E2E33" />
+            <Setter Property="Background" Value="{StaticResource Brush.Hex202023}" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Zinc400}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.Hex2E2E33}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="Margin" Value="0,0,6,0" />
@@ -54,8 +54,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#27272A" />
-                                <Setter Property="Foreground" Value="#FAFAFA" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Zinc800}" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Zinc50}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -80,29 +80,29 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
-                <TextBlock Text="Gerenciador de Inicialização do Windows" FontSize="22" FontWeight="Bold" Foreground="#FAFAFA" TextWrapping="Wrap" />
-                <TextBlock FontSize="12.5" Foreground="#A1A1AA" Margin="0,2,0,0" TextWrapping="Wrap">
+                <TextBlock Text="Gerenciador de Inicialização do Windows" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Brush.Zinc50}" TextWrapping="Wrap" />
+                <TextBlock FontSize="12.5" Foreground="{StaticResource Brush.Zinc400}" Margin="0,2,0,0" TextWrapping="Wrap">
                     <Run Text="Ativos: " />
-                    <Run Text="{Binding ActiveStartupCount, Mode=OneWay}" Foreground="#FAFAFA" FontWeight="Bold" />
+                    <Run Text="{Binding ActiveStartupCount, Mode=OneWay}" Foreground="{StaticResource Brush.Zinc50}" FontWeight="Bold" />
                     <Run Text="  •  Seguros para desativar agora: " />
-                    <Run Text="{Binding SafeDisableStartupCount, Mode=OneWay}" Foreground="#34D399" FontWeight="Bold" />
+                    <Run Text="{Binding SafeDisableStartupCount, Mode=OneWay}" Foreground="{StaticResource Brush.Emerald400}" FontWeight="Bold" />
                 </TextBlock>
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Command="{Binding RefreshStartupCommand}" Style="{StaticResource FlatButtonStyle}"
-                        Background="#27272A" Foreground="#E4E4E7" Padding="12,8" BorderThickness="1" BorderBrush="#3F3F46" Margin="0,0,8,0">
+                <Button AutomationProperties.Name="Atualizar" Command="{Binding RefreshStartupCommand}" Style="{StaticResource FlatButtonStyle}"
+                        Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc200}" Padding="12,8" BorderThickness="1" BorderBrush="{StaticResource Brush.Zinc700}" Margin="0,0,8,0">
                     <TextBlock Text="🔄 Atualizar" FontSize="12" FontWeight="SemiBold" />
                 </Button>
-                <Button Command="{Binding DisableRecommendedStartupCommand}" Style="{StaticResource FlatButtonStyle}"
-                        Background="#059669" Foreground="#FFFFFF" Padding="14,8">
+                <Button AutomationProperties.Name="Desligar Seguros" Command="{Binding DisableRecommendedStartupCommand}" Style="{StaticResource FlatButtonStyle}"
+                        Background="{StaticResource Brush.Emerald600}" Foreground="{StaticResource Brush.White}" Padding="14,8">
                     <TextBlock Text="⚡ Desligar Seguros" FontSize="12" FontWeight="Bold" />
                 </Button>
             </StackPanel>
         </Grid>
 
         <!-- Barra de filtros e busca -->
-        <Border Grid.Row="1" Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -110,35 +110,35 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,12,0">
-                    <Button Command="{Binding SetStartupFilterCommand}" CommandParameter="Todos" Style="{StaticResource FilterPillStyle}">
+                    <Button AutomationProperties.Name="Todos" Command="{Binding SetStartupFilterCommand}" CommandParameter="Todos" Style="{StaticResource FilterPillStyle}">
                         <TextBlock Text="Todos" />
                     </Button>
-                    <Button Command="{Binding SetStartupFilterCommand}" CommandParameter="Pode" Style="{StaticResource FilterPillStyle}">
+                    <Button AutomationProperties.Name="Pode desligar" Command="{Binding SetStartupFilterCommand}" CommandParameter="Pode" Style="{StaticResource FilterPillStyle}">
                         <TextBlock Text="Pode desligar" />
                     </Button>
-                    <Button Command="{Binding SetStartupFilterCommand}" CommandParameter="Ativos" Style="{StaticResource FilterPillStyle}">
+                    <Button AutomationProperties.Name="Ativos" Command="{Binding SetStartupFilterCommand}" CommandParameter="Ativos" Style="{StaticResource FilterPillStyle}">
                         <TextBlock Text="Ativos" />
                     </Button>
-                    <Button Command="{Binding SetStartupFilterCommand}" CommandParameter="Desativados" Style="{StaticResource FilterPillStyle}">
+                    <Button AutomationProperties.Name="Desativados" Command="{Binding SetStartupFilterCommand}" CommandParameter="Desativados" Style="{StaticResource FilterPillStyle}">
                         <TextBlock Text="Desativados" />
                     </Button>
                 </StackPanel>
 
-                <TextBox Grid.Column="1" Text="{Binding StartupSearch, UpdateSourceTrigger=PropertyChanged}"
-                         Background="#18181B" Foreground="#FAFAFA" CaretBrush="#FAFAFA"
-                         BorderBrush="#3F3F46" BorderThickness="1" Padding="10,6" FontSize="12.5"
+                <TextBox AutomationProperties.Name="Buscar itens de inicialização" Grid.Column="1" Text="{Binding StartupSearch, UpdateSourceTrigger=PropertyChanged}"
+                         Background="{StaticResource Brush.Zinc900}" Foreground="{StaticResource Brush.Zinc50}" CaretBrush="{StaticResource Brush.Zinc50}"
+                         BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1" Padding="10,6" FontSize="12.5"
                          ToolTip="Filtrar por nome, fabricante ou origem" />
             </Grid>
         </Border>
 
         <!-- Banner -->
         <Border Grid.Row="2" Margin="0,0,0,12" Padding="12,10" CornerRadius="10"
-                Background="#1E1B4B" BorderBrush="#4338CA" BorderThickness="1"
+                Background="{StaticResource Brush.Hex1E1B4B}" BorderBrush="{StaticResource Brush.Indigo700}" BorderThickness="1"
                 Visibility="{Binding HasStartupBanner, Converter={StaticResource BoolToVis}}">
             <StackPanel>
-                <TextBlock Text="{Binding StartupStatusBanner}" Foreground="#E0E7FF" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <ProgressBar IsIndeterminate="True" Height="4" Margin="0,8,0,0"
-                             Foreground="#818CF8" Background="#312E81" BorderThickness="0"
+                <TextBlock Text="{Binding StartupStatusBanner}" Foreground="{StaticResource Brush.Indigo100}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <ProgressBar AutomationProperties.Name="Operação em andamento" IsIndeterminate="True" Height="4" Margin="0,8,0,0"
+                             Foreground="{StaticResource Brush.Indigo400}" Background="{StaticResource Brush.Indigo900}" BorderThickness="0"
                              Visibility="{Binding IsBusyStartup, Converter={StaticResource BoolToVis}}" />
             </StackPanel>
         </Border>
@@ -148,7 +148,7 @@
             <ItemsControl ItemsSource="{Binding FilteredStartupEntries}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#202023" BorderBrush="#2E2E33" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
+                        <Border Background="{StaticResource Brush.Hex202023}" BorderBrush="{StaticResource Brush.Hex2E2E33}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -157,32 +157,32 @@
 
                                 <StackPanel Grid.Column="0" Margin="0,0,14,0">
                                     <WrapPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding DisplayName}" Foreground="#FAFAFA" FontSize="14" FontWeight="Bold" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding DisplayName}" Foreground="{StaticResource Brush.Zinc50}" FontSize="14" FontWeight="Bold" Margin="0,0,8,0" />
                                         <Border Background="{Binding AdviceColor}" CornerRadius="5" Padding="7,2" Margin="0,0,6,0">
-                                            <TextBlock Text="{Binding AdviceLabel}" Foreground="#FFFFFF" FontSize="10.5" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding AdviceLabel}" Foreground="{StaticResource Brush.White}" FontSize="10.5" FontWeight="Bold" />
                                         </Border>
                                         <Border Background="{Binding StatusColor}" CornerRadius="5" Padding="7,2">
-                                            <TextBlock Text="{Binding StatusLabel}" Foreground="#FFFFFF" FontSize="10.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding StatusLabel}" Foreground="{StaticResource Brush.White}" FontSize="10.5" FontWeight="SemiBold" />
                                         </Border>
                                     </WrapPanel>
 
-                                    <TextBlock Foreground="#A1A1AA" FontSize="11.5" Margin="0,4,0,0">
+                                    <TextBlock Foreground="{StaticResource Brush.Zinc400}" FontSize="11.5" Margin="0,4,0,0">
                                         <Run Text="{Binding Publisher, Mode=OneWay}" />
                                         <Run Text="  •  " />
                                         <Run Text="{Binding Origin, Mode=OneWay}" />
                                     </TextBlock>
 
-                                    <TextBlock Text="{Binding Description}" Foreground="#D4D4D8" FontSize="12"
+                                    <TextBlock Text="{Binding Description}" Foreground="{StaticResource Brush.Zinc300}" FontSize="12"
                                                Margin="0,4,0,0" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding FilePath}" Foreground="#71717A" FontSize="10.5" FontFamily="Consolas"
+                                    <TextBlock Text="{Binding FilePath}" Foreground="{StaticResource Brush.Zinc500}" FontSize="10.5" FontFamily="Consolas"
                                                Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
 
-                                <Button Grid.Column="1"
+                                <Button AutomationProperties.Name="{Binding ActionButtonText}" Grid.Column="1"
                                         Command="{Binding DataContext.ToggleStartupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                         CommandParameter="{Binding}" IsEnabled="{Binding CanInteract}"
                                         Style="{StaticResource FlatButtonStyle}"
-                                        Background="#27272A" Foreground="#FAFAFA" BorderBrush="#3F3F46" BorderThickness="1"
+                                        Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc50}" BorderBrush="{StaticResource Brush.Zinc700}" BorderThickness="1"
                                         Padding="14,8" MinWidth="92" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding ActionButtonText}" FontSize="12" FontWeight="Bold" />
                                 </Button>

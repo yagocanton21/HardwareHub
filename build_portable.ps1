@@ -16,7 +16,7 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 Get-Process -Name HardwareHub -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 600
 
-Write-Host "`n[1/2] Compilando e embutindo .NET 9, bibliotecas e sensores..." -ForegroundColor Yellow
+Write-Host "`n[1/2] Compilando e embutindo .NET 10, bibliotecas e sensores..." -ForegroundColor Yellow
 
 dotnet publish "$PSScriptRoot\src\HardwareHub\HardwareHub.csproj" `
     -c Release `

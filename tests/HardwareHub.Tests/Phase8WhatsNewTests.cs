@@ -22,7 +22,7 @@ namespace HardwareHub.Tests
             var notes = service.LoadEmbeddedNotes();
 
             Assert.NotEmpty(notes);
-            Assert.Equal("1.0.29", notes[0].Version);
+            Assert.Equal("1.0.34", notes[0].Version);
             Assert.True(notes[0].IsCurrentVersion);
             Assert.NotEmpty(notes[0].Novidades);
             Assert.NotEmpty(notes[0].Melhorias);
@@ -151,14 +151,14 @@ namespace HardwareHub.Tests
             });
 
             Assert.False(vm.HasPendingUpdate);
-            Assert.Contains("v1.0.29", vm.UpdateStatusMessage);
+            Assert.Contains("v1.0.34", vm.UpdateStatusMessage);
         }
 
         [Fact]
         public void WhatsNewViewAndWindow_RenderCleanlyOnStaThread()
         {
             Exception? threadException = null;
-            var thread = new Thread(() =>
+            WpfTestHost.RunOnWpfThread(() =>
             {
                 try
                 {
@@ -193,10 +193,6 @@ namespace HardwareHub.Tests
                     threadException = ex;
                 }
             });
-
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
 
             Assert.Null(threadException);
         }

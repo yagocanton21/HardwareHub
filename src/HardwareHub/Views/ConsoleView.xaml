@@ -1,0 +1,55 @@
+<UserControl x:Class="HardwareHub.Views.ConsoleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Console de Operações" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Brush.White}" />
+                <TextBlock Text="Logs em tempo real de downloads do winget, telemetria de sensores e eventos" FontSize="13" Foreground="{StaticResource Brush.Zinc400}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button AutomationProperties.Name="Buscar Atualizações" Command="{Binding CheckForUpdatesCommand}"
+                        Background="{StaticResource Brush.Indigo900}" Foreground="{StaticResource Brush.Indigo200}" FontWeight="SemiBold" FontSize="12"
+                        Padding="14,8" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <TextBlock Text="🔄 Buscar Atualizações" />
+                </Button>
+                <Button AutomationProperties.Name="Limpar Console" Command="{Binding ClearLogsCommand}"
+                        Background="{StaticResource Brush.Zinc800}" Foreground="{StaticResource Brush.Zinc200}" FontWeight="SemiBold" FontSize="12"
+                        Padding="14,8" BorderThickness="0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <TextBlock Text="🗑️ Limpar Console" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{StaticResource Brush.Hex0F0F11}" BorderBrush="{StaticResource Brush.Zinc800}" BorderThickness="1" CornerRadius="10" Padding="14">
+            <TextBox AutomationProperties.Name="Console de atividades" Text="{Binding LogOutput, Mode=OneWay}" 
+                     Background="Transparent" Foreground="{StaticResource Brush.Emerald500}" BorderThickness="0"
+                     FontFamily="Consolas, Cascadia Code, Courier New" FontSize="12"
+                     IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+        </Border>
+    </Grid>
+</UserControl>

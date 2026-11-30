@@ -65,7 +65,7 @@ namespace HardwareHub.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             var ver = Assembly.GetEntryAssembly()?.GetName().Version ?? Assembly.GetExecutingAssembly().GetName().Version;
             return ver != null ? new Version(ver.Major, ver.Minor, Math.Max(ver.Build, 0)) : new Version(1, 0, 1);
@@ -224,7 +224,7 @@ namespace HardwareHub.Services
                     info.AssetSizeBytes = len;
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             try
             {
@@ -235,7 +235,7 @@ namespace HardwareHub.Services
                     info.Changelog = markdown;
                 }
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
         }
 
         internal static (string TagName, string CleanVersion, Version? ParsedVersion) ParseReleaseTagFromUrl(string? url)
@@ -321,7 +321,7 @@ namespace HardwareHub.Services
                 string line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [C#] {msg}";
                 File.AppendAllText(UpdateLogPath, line + Environment.NewLine);
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
             uiLog?.Invoke(msg);
         }
 
@@ -472,9 +472,26 @@ try {{
     }}
 
     Remove-Item -LiteralPath $source -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
-    Write-UpdateLog 'SUCESSO: executável atualizado. Iniciando nova versão.'
-    Start-Process -FilePath $destination -WorkingDirectory (Split-Path -LiteralPath $destination)
+    Write-UpdateLog 'Executável substituído. Iniciando nova versão.'
+    $workDir = Split-Path -Path $destination -Parent
+    $failure = $null
+    try {{
+        $newApp = Start-Process -FilePath $destination -WorkingDirectory $workDir -PassThru
+        if ($newApp.WaitForExit(20000) -and $newApp.ExitCode -ne 0) {{ $failure = 'código de saída ' + $newApp.ExitCode }}
+    }} catch {{
+        $failure = $_.Exception.Message
+    }}
+
+    if ($null -ne $failure) {{
+        Write-UpdateLog ('A nova versão falhou ao iniciar (' + $failure + '). Restaurando a versão anterior.')
+        if (Test-Path -LiteralPath $backup) {{
+            Move-Item -LiteralPath $backup -Destination $destination -Force
+            Start-Process -FilePath $destination -WorkingDirectory $workDir
+        }}
+    }} else {{
+        Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
+        Write-UpdateLog 'SUCESSO: executável atualizado.'
+    }}
 }} catch {{
     Write-UpdateLog ('ERRO CRITICO: ' + $_.Exception.Message)
 }}
@@ -540,7 +557,7 @@ Remove-Item -LiteralPath (Split-Path -LiteralPath $source) -Recurse -Force -Erro
                     System.Windows.Application.Current.Shutdown();
                 });
             }
-            catch { }
+            catch (Exception swallowed) { AppLog.Swallowed(swallowed); }
 
             Environment.Exit(0);
         }
