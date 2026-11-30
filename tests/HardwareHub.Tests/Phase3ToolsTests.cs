@@ -527,24 +527,34 @@ namespace HardwareHub.Tests
         [Fact]
         public void CpuMetrics_ClockAndTooltip_CalculatesAverageAndPeakProperly()
         {
-            var cpu = new CpuMetrics
+            // A formatação segue o idioma do Windows; o teste fixa pt-BR para valer em qualquer máquina.
+            var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+            try
             {
-                ClockSpeedGhz = 2.54,
-                PeakClockSpeedGhz = 4.32
-            };
+                var cpu = new CpuMetrics
+                {
+                    ClockSpeedGhz = 2.54,
+                    PeakClockSpeedGhz = 4.32
+                };
 
-            Assert.Equal("2,54 GHz", cpu.FormattedClock);
-            Assert.Contains("2,54 GHz", cpu.ClockTooltip);
-            Assert.Contains("4,32 GHz", cpu.ClockTooltip);
-            Assert.Contains("Pico no núcleo mais rápido", cpu.ClockTooltip);
+                Assert.Equal("2,54 GHz", cpu.FormattedClock);
+                Assert.Contains("2,54 GHz", cpu.ClockTooltip);
+                Assert.Contains("4,32 GHz", cpu.ClockTooltip);
+                Assert.Contains("Pico no núcleo mais rápido", cpu.ClockTooltip);
 
-            // Quando pico e média forem iguais ou muito próximos (ex: carga 100% all-core)
-            var cpuUniform = new CpuMetrics
+                // Quando pico e média forem iguais ou muito próximos (ex: carga 100% all-core)
+                var cpuUniform = new CpuMetrics
+                {
+                    ClockSpeedGhz = 3.40,
+                    PeakClockSpeedGhz = 3.40
+                };
+                Assert.Equal("Frequência atual: 3,40 GHz", cpuUniform.ClockTooltip);
+            }
+            finally
             {
-                ClockSpeedGhz = 3.40,
-                PeakClockSpeedGhz = 3.40
-            };
-            Assert.Equal("Frequência atual: 3,40 GHz", cpuUniform.ClockTooltip);
+                System.Globalization.CultureInfo.CurrentCulture = originalCulture;
+            }
         }
     }
 }
