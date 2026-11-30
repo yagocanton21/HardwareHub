@@ -62,14 +62,47 @@ namespace HardwareHub.Services
 
         private readonly IRegistryBackend _registry;
 
+        private readonly Func<bool> _isUpdatePending;
+
         public IReadOnlyList<CleanupRuleDef> Catalog { get; }
 
         public StorageCleanerService(
             IRegistryBackend? registry = null,
-            IReadOnlyList<CleanupRuleDef>? customRules = null)
+            IReadOnlyList<CleanupRuleDef>? customRules = null,
+            Func<bool>? updatePendingHook = null)
         {
             _registry = registry ?? new WindowsRegistryBackend();
             Catalog = customRules ?? LoadEmbeddedCleanupRules();
+            _isUpdatePending = updatePendingHook ?? IsWindowsUpdatePending;
+        }
+
+        internal const string UpdatePendingNote =
+            "Há uma atualização do Windows em andamento ou aguardando reinício — item pulado. Reinicie o PC e tente de novo.";
+
+        private bool IsWindowsUpdatePending()
+        {
+            try
+            {
+                if (_registry.KeyExists(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending") ||
+                    _registry.KeyExists(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
+                {
+                    return true;
+                }
+
+                // Processos que só aparecem enquanto o Windows instala atualizações
+                foreach (string name in new[] { "TiWorker", "wusa", "SetupHost" })
+                {
+                    var processes = Process.GetProcessesByName(name);
+                    bool running = processes.Length > 0;
+                    foreach (var p in processes) p.Dispose();
+                    if (running) return true;
+                }
+                return false;
+            }
+            catch
+            {
+                return true; // sem como confirmar, não apaga
+            }
         }
 
         [StructLayout(LayoutKind.Sequential)]
@@ -80,28 +113,11 @@ namespace HardwareHub.Services
             public long i64NumItems;
         }
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct SHFILEOPSTRUCT
-        {
-            public nint hwnd;
-            public uint wFunc;
-            public string pFrom;
-            public string? pTo;
-            public ushort fFlags;
-            [MarshalAs(UnmanagedType.Bool)]
-            public bool fAnyOperationsAborted;
-            public nint hNameMappings;
-            public string? lpszProgressTitle;
-        }
-
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern int SHQueryRecycleBinW(string? pszRootPath, ref SHQUERYRBINFO pSHQueryRBInfo);
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern int SHEmptyRecycleBinW(nint hwnd, string? pszRootPath, uint dwFlags);
-
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-        private static extern int SHFileOperationW(ref SHFILEOPSTRUCT FileOp);
 
         public static IReadOnlyList<CleanupRuleDef> LoadEmbeddedCleanupRules()
         {
@@ -225,17 +241,7 @@ namespace HardwareHub.Services
             {
                 foreach (string resolved in ExpandTargetPaths(target.Caminho))
                 {
-                    bool isReparse;
-                    try
-                    {
-                        isReparse = File.GetAttributes(resolved).HasFlag(FileAttributes.ReparsePoint);
-                    }
-                    catch
-                    {
-                        isReparse = true;
-                    }
-
-                    if (!isReparse && !IsDangerousCleanRoot(resolved))
+                    if (!FileSafety.CrossesReparsePoint(resolved) && !IsDangerousCleanRoot(resolved))
                     {
                         yield return (resolved, target);
                     }
@@ -307,11 +313,6 @@ namespace HardwareHub.Services
                 return new CleanScanResult(-1, 0, 0, "O espaço liberado pelo WinSxS aparece após executar o DISM.");
             }
 
-            if (rule.Especial is "restauracao-antigos" or "drivers-antigos")
-            {
-                return new CleanScanResult(-1, 0, 0, "Limpeza sob demanda no sistema.");
-            }
-
             long bytes = 0;
             int count = 0;
             foreach (var file in EnumerateRuleFiles(rule))
@@ -327,16 +328,50 @@ namespace HardwareHub.Services
             }
 
             string? note = null;
-            if (rule.Especial == "cleanmgr:Previous Installations" && bytes > 0)
+            if (rule.PularSeAtualizacaoPendente && _isUpdatePending())
+            {
+                note = UpdatePendingNote;
+            }
+            else if (rule.Especial == "cleanmgr:Previous Installations")
             {
                 string winOldUsers = Path.Combine(Path.GetPathRoot(WindowsDir) ?? @"C:\", "Windows.old", "Users");
-                if (Directory.Exists(winOldUsers) && Directory.EnumerateFiles(winOldUsers, "*", SearchOption.AllDirectories).Any())
+                if (HasPersonalFiles(winOldUsers))
                 {
                     note = "Detectados arquivos em Windows.old\\Users — o HUB preserva seus dados pessoais e pula esta limpeza.";
                 }
             }
+            else if (rule.Alvos.SelectMany(a => ExpandTargetPaths(a.Caminho)).Any(FileSafety.CrossesReparsePoint))
+            {
+                note = "Pasta acessada por atalho de pasta (junção): ignorada por segurança.";
+            }
 
             return new CleanScanResult(bytes, count, 0, note);
+        }
+
+        /// <summary>
+        /// Verdadeiro se houver algum arquivo nos perfis de um Windows.old\Users, ignorando
+        /// desktop.ini e o perfil modelo. Se não for possível olhar tudo, considera que há.
+        /// </summary>
+        internal static bool HasPersonalFiles(string usersDir)
+        {
+            if (!Directory.Exists(usersDir)) return false;
+            try
+            {
+                var options = new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = false,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                };
+
+                return Directory.EnumerateFiles(usersDir, "*", options).Any(file =>
+                    !Path.GetFileName(file).Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) &&
+                    !Path.GetRelativePath(usersDir, file).StartsWith(@"Default\", StringComparison.OrdinalIgnoreCase));
+            }
+            catch
+            {
+                return true;
+            }
         }
 
         public async Task<CleanExecutionResult> CleanRulesAsync(
@@ -366,6 +401,14 @@ namespace HardwareHub.Services
                         continue;
                     }
                     item.RunningBlockerApp = null;
+
+                    // Antes de parar serviços: com atualização pendente o item não é tocado.
+                    if (item.Definition.PularSeAtualizacaoPendente && _isUpdatePending())
+                    {
+                        item.Note = UpdatePendingNote;
+                        errors.Add($"{item.Titulo}: pulado (atualização do Windows pendente).");
+                        continue;
+                    }
 
                     onProgress?.Invoke($"Limpando: {item.Titulo}...");
 
@@ -420,7 +463,7 @@ namespace HardwareHub.Services
 
                             long bytesHere = 0;
                             int filesHere = 0;
-                            DeleteFilesForRule(item.Definition, ref bytesHere, ref filesHere, ct);
+                            ReportKeptFiles(item.Titulo, DeleteFilesForRule(item.Definition, ref bytesHere, ref filesHere, ct), errors);
 
                             var after = ScanRule(item.Definition);
                             long freed = Math.Max(bytesHere, (before.Bytes > 0 && after.Bytes >= 0) ? before.Bytes - after.Bytes : 0);
@@ -447,7 +490,7 @@ namespace HardwareHub.Services
 
                             long bytesHere = 0;
                             int filesHere = 0;
-                            DeleteFilesForRule(item.Definition, ref bytesHere, ref filesHere, ct);
+                            ReportKeptFiles(item.Titulo, DeleteFilesForRule(item.Definition, ref bytesHere, ref filesHere, ct), errors);
                             totalBytes += bytesHere;
                             totalFiles += filesHere;
                             executed++;
@@ -461,7 +504,7 @@ namespace HardwareHub.Services
                         {
                             long bytesHere = 0;
                             int filesHere = 0;
-                            DeleteFilesForRule(item.Definition, ref bytesHere, ref filesHere, ct);
+                            ReportKeptFiles(item.Titulo, DeleteFilesForRule(item.Definition, ref bytesHere, ref filesHere, ct), errors);
                             totalBytes += bytesHere;
                             totalFiles += filesHere;
                             executed++;
@@ -483,8 +526,15 @@ namespace HardwareHub.Services
             }, ct);
         }
 
-        private void DeleteFilesForRule(CleanupRuleDef rule, ref long bytesFreed, ref int filesDeleted, CancellationToken ct)
+        private static void ReportKeptFiles(string title, int kept, List<string> errors)
         {
+            if (kept > 0) errors.Add($"{title}: {kept:N0} arquivo(s) em uso ou protegidos foram mantidos.");
+        }
+
+        /// <returns>Quantidade de arquivos que não puderam ser apagados.</returns>
+        private int DeleteFilesForRule(CleanupRuleDef rule, ref long bytesFreed, ref int filesDeleted, CancellationToken ct)
+        {
+            int failed = 0;
             foreach (var file in EnumerateRuleFiles(rule))
             {
                 ct.ThrowIfCancellationRequested();
@@ -498,6 +548,7 @@ namespace HardwareHub.Services
                 }
                 catch
                 {
+                    failed++;
                 }
             }
 
@@ -506,6 +557,8 @@ namespace HardwareHub.Services
                 if (!target.Recursivo || !Directory.Exists(root)) continue;
                 DeleteEmptySubfolders(root, removeSelf: false);
             }
+
+            return failed;
         }
 
         private static void DeleteEmptySubfolders(string dir, bool removeSelf)
@@ -812,14 +865,25 @@ namespace HardwareHub.Services
 
             foreach (var group in groups)
             {
-                var selected = group.Files.Where(f => f.IsSelected).ToList();
+                var files = group.Files.ToList();
+                var selected = files.Where(f => f.IsSelected).ToList();
                 if (selected.Count == 0) continue;
 
                 // Segurança absoluta: nunca remove todas as cópias de um grupo
-                if (selected.Count >= group.Files.Count)
+                if (selected.Count >= files.Count)
                 {
                     skipped.Add($"{group.GroupTitle}: mantida 1 cópia original por segurança.");
                     selected = selected.Skip(1).ToList();
+                }
+
+                // Só apaga se uma cópia que vai ficar ainda existir com o mesmo conteúdo.
+                var keepers = files.Except(selected)
+                    .Where(f => HasContent(f.FilePath, group.HashHex))
+                    .ToList();
+                if (keepers.Count == 0)
+                {
+                    skipped.Add($"{group.GroupTitle}: a cópia a manter sumiu ou mudou desde a busca; nada foi apagado.");
+                    continue;
                 }
 
                 foreach (var copy in selected)
@@ -827,15 +891,20 @@ namespace HardwareHub.Services
                     try
                     {
                         if (!File.Exists(copy.FilePath)) continue;
+                        if (!HasContent(copy.FilePath, group.HashHex))
+                        {
+                            skipped.Add($"{copy.FileName}: mudou desde a busca; mantido.");
+                            continue;
+                        }
+                        if (keepers.Any(k => FileSafety.IsSameFile(k.FilePath, copy.FilePath)))
+                        {
+                            skipped.Add($"{copy.FileName}: é o mesmo arquivo da cópia mantida, visto por outro caminho.");
+                            continue;
+                        }
+
                         if (sendToRecycleBin)
                         {
-                            var op = new SHFILEOPSTRUCT
-                            {
-                                wFunc = 3, // FO_DELETE
-                                pFrom = copy.FilePath + "\0\0",
-                                fFlags = 0x0040 | 0x0010 | 0x0004 | 0x0400 // ALLOWUNDO | NOCONFIRMATION | SILENT | NOERRORUI
-                            };
-                            SHFileOperationW(ref op);
+                            RecycleBin.Delete(copy.FilePath);
                         }
                         else
                         {
@@ -846,12 +915,10 @@ namespace HardwareHub.Services
                         {
                             deleted++;
                             freed += copy.SizeBytes;
-                            copy.IsSelected = false;
-                            group.Files.Remove(copy);
                         }
                         else
                         {
-                            skipped.Add($"{copy.FileName}: em uso ou protegido.");
+                            skipped.Add($"{copy.FileName}: mantido (em uso, protegido ou exclusão cancelada).");
                         }
                     }
                     catch (Exception ex)
@@ -863,6 +930,10 @@ namespace HardwareHub.Services
 
             return (deleted, freed, skipped);
         }
+
+        private static bool HasContent(string path, string expectedHash) =>
+            File.Exists(path) &&
+            string.Equals(ComputeFullSha256Hex(path), expectedHash, StringComparison.OrdinalIgnoreCase);
 
         private static string? ComputePartialHashHex(string path, long size)
         {

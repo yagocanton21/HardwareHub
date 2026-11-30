@@ -327,6 +327,9 @@ namespace HardwareHub.Models
         public string FolderPath { get; set; } = "";
 
         [JsonIgnore]
+        public bool IsFromUnprotectedFolder { get; set; }
+
+        [JsonIgnore]
         public string Summary => $"{Title} ({Date:dd/MM/yyyy HH:mm}) — {Items.Count} chave(s) Reg, {RemovedPaths.Count} pasta(s)";
 
         [JsonIgnore]

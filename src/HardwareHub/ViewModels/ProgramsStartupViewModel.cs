@@ -51,6 +51,11 @@ namespace HardwareHub.ViewModels
             LeftoverLevel.Advanced
         };
 
+        private string? _leftoversFromInstalledProgram;
+
+        /// <summary>Confirmação antes de apagar (título, mensagem). Substituível em testes.</summary>
+        internal Func<string, string, bool> Confirm { get; set; } = UserConfirmation.Ask;
+
         public ProgramsStartupViewModel(
             StartupManagerService? startupService = null,
             WingetUpdaterService? updaterService = null,
@@ -663,6 +668,7 @@ namespace HardwareHub.ViewModels
                 }
 
                 ProgramsStatusBanner = $"{res.Message} Procurando sobras de {target.Name}...";
+                _leftoversFromInstalledProgram = null;
                 var leftovers = await Task.Run(() =>
                     _uninstallerService.FindLeftovers(target, SelectedLeftoverLevel, snapshot), ct);
 
@@ -706,9 +712,19 @@ namespace HardwareHub.ViewModels
                 OnPropertyChanged(nameof(LeftoversCount));
                 OnPropertyChanged(nameof(HasLeftovers));
 
+                // Programa ainda instalado: o que foi encontrado está em uso, nada vem marcado.
+                bool stillInstalled = _uninstallerService.EntryExists(target);
+                if (stillInstalled)
+                {
+                    foreach (var l in leftovers) l.IsSelected = false;
+                }
+                _leftoversFromInstalledProgram = stillInstalled ? target.Name : null;
+
                 LeftoversTitle = leftovers.Count == 0
                     ? $"Nenhuma sobra detectada para '{target.Name}' no nível atual."
-                    : $"Sobras de '{target.Name}': {leftovers.Count} item(ns) encontrados.";
+                    : stillInstalled
+                        ? $"Sobras de '{target.Name}' (ainda instalado): {leftovers.Count} item(ns) encontrados, nenhum marcado."
+                        : $"Sobras de '{target.Name}': {leftovers.Count} item(ns) encontrados.";
                 ProgramsStatusBanner = LeftoversTitle;
             }
             finally
@@ -724,6 +740,19 @@ namespace HardwareHub.ViewModels
             if (selected.Count == 0)
             {
                 ProgramsStatusBanner = "Nenhuma sobra marcada para limpeza.";
+                return;
+            }
+
+            string warning = _leftoversFromInstalledProgram == null
+                ? ""
+                : $"ATENÇÃO: '{_leftoversFromInstalledProgram}' ainda está instalado e pode parar de funcionar.\n\n";
+            string question = warning +
+                              $"{selected.Count} item(ns) serão removidos (pastas vão para a Lixeira, chaves do registro ganham backup):\n\n" +
+                              UserConfirmation.Bullets(selected.Select(l => l.DisplayPath).ToList()) +
+                              "\n\nDeseja continuar?";
+            if (!Confirm("Confirmar limpeza de sobras", question))
+            {
+                ProgramsStatusBanner = "Nenhuma sobra foi apagada.";
                 return;
             }
 
@@ -796,6 +825,13 @@ namespace HardwareHub.ViewModels
         public async Task RestoreBackupAsync(UninstallBackupInfo backup)
         {
             if (IsBusyUninstaller) return;
+            if (backup.IsFromUnprotectedFolder && !Confirm(
+                    "Restaurar backup antigo",
+                    "Este backup foi salvo por uma versão anterior numa pasta que outros programas podem alterar. " +
+                    $"Restaure só se você confia no conteúdo de:\n\n{backup.FolderPath}\n\nDeseja continuar?"))
+            {
+                return;
+            }
             IsBusyUninstaller = true;
             ProgramsStatusBanner = $"Restaurando chaves de '{backup.Title}'...";
             try

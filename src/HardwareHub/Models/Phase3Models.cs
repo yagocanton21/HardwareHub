@@ -25,6 +25,7 @@ namespace HardwareHub.Models
         public string? Especial { get; set; }
         public string? Aviso { get; set; }
         public string? Programa { get; set; }
+        public bool PularSeAtualizacaoPendente { get; set; }
         public List<string> Processos { get; set; } = new();
         public List<string> Servicos { get; set; } = new();
         public List<CleanupTargetDef> Alvos { get; set; } = new();

@@ -72,6 +72,9 @@ namespace HardwareHub.ViewModels
         public ObservableCollection<DiskLargestFileItem> TopLargestFiles { get; } = new();
         public ObservableCollection<DiskCategorySummaryItem> DiskCategorySummaries { get; } = new();
 
+        /// <summary>Confirmação antes de apagar (título, mensagem). Substituível em testes.</summary>
+        internal Func<string, string, bool> Confirm { get; set; } = UserConfirmation.Ask;
+
         public StorageToolsViewModel(
             StorageCleanerService? cleanerService = null,
             Action<string>? logCallback = null)
@@ -114,7 +117,7 @@ namespace HardwareHub.ViewModels
             KeepOldestDuplicatesCommand = new RelayCommand(_ => MarkDuplicatesExcept(keepNewest: false), _ => !IsBusyStorage && DuplicateGroups.Count > 0);
             KeepNewestDuplicatesCommand = new RelayCommand(_ => MarkDuplicatesExcept(keepNewest: true), _ => !IsBusyStorage && DuplicateGroups.Count > 0);
             ClearDuplicateSelectionsCommand = new RelayCommand(_ => ClearDuplicateSelections(), _ => !IsBusyStorage && DuplicateGroups.Count > 0);
-            DeleteDuplicatesCommand = new RelayCommand(_ => DeleteSelectedDuplicates(), _ => !IsBusyStorage && DuplicateGroups.Any(g => g.Files.Any(f => f.IsSelected)));
+            DeleteDuplicatesCommand = new RelayCommand(_ => _ = DeleteSelectedDuplicatesAsync(), _ => !IsBusyStorage && DuplicateGroups.Any(g => g.Files.Any(f => f.IsSelected)));
 
             ScanDiskMapCommand = new RelayCommand(_ => _ = ScanDiskMapAsync(), _ => !IsBusyStorage && !string.IsNullOrWhiteSpace(SelectedDriveRoot));
             DrillDownFolderCommand = new RelayCommand(p =>
@@ -400,6 +403,17 @@ namespace HardwareHub.ViewModels
             if (IsBusyStorage || selected.Count == 0)
                 return;
 
+            var warnings = selected.Where(i => i.HasWarning).Select(i => i.Aviso!).ToList();
+            string question = $"Os arquivos destes {selected.Count} item(ns) serão apagados e não vão para a Lixeira:\n\n" +
+                              UserConfirmation.Bullets(selected.Select(i => i.Titulo).ToList()) +
+                              (warnings.Count > 0 ? "\n\nATENÇÃO:\n" + UserConfirmation.Bullets(warnings) : "") +
+                              "\n\nDeseja continuar?";
+            if (!Confirm("Confirmar limpeza", question))
+            {
+                StorageStatusBanner = "Limpeza não executada.";
+                return;
+            }
+
             var ct = BeginTask();
             IsBusyStorage = true;
             StorageStatusBanner = $"Executando limpeza em {selected.Count} item(ns)...";
@@ -427,9 +441,12 @@ namespace HardwareHub.ViewModels
                 var skippedText = result.SkippedRunningApps.Count > 0
                     ? $" • Pulado(s) em uso: {string.Join(", ", result.SkippedRunningApps)}"
                     : "";
+                var warningText = result.Errors.Count > 0 ? $" • {result.Errors.Count} aviso(s), veja o console" : "";
                 StorageStatusBanner =
-                    $"Limpeza concluída: {InstalledProgramItem.FormatBytes(result.BytesFreed)} liberados ({result.FilesDeleted:N0} arquivo(s)){skippedText}.";
+                    $"Limpeza concluída: {InstalledProgramItem.FormatBytes(result.BytesFreed)} liberados ({result.FilesDeleted:N0} arquivo(s)){skippedText}{warningText}.";
                 _log($"[LIMPEZA] {StorageStatusBanner}");
+                foreach (var error in result.Errors)
+                    _log($"[LIMPEZA] {error}");
             }
             catch (OperationCanceledException)
             {
@@ -549,14 +566,42 @@ namespace HardwareHub.ViewModels
             InvalidateCommands();
         }
 
-        public void DeleteSelectedDuplicates()
+        public async Task DeleteSelectedDuplicatesAsync()
         {
             if (IsBusyStorage || DuplicateGroups.Count == 0)
                 return;
 
-            var (deletedCount, bytesFreed, skipped) = StorageCleanerService.DeleteDuplicatesSafely(
-                DuplicateGroups,
-                SendDuplicatesToRecycleBin);
+            var selected = DuplicateGroups.SelectMany(g => g.Files).Where(f => f.IsSelected).ToList();
+            if (selected.Count == 0)
+                return;
+
+            bool toRecycleBin = SendDuplicatesToRecycleBin;
+            string question = $"{selected.Count} arquivo(s) " +
+                              (toRecycleBin ? "serão enviados para a Lixeira" : "serão APAGADOS PERMANENTEMENTE") + ":\n\n" +
+                              UserConfirmation.Bullets(selected.Select(f => f.FilePath).ToList()) +
+                              "\n\nDeseja continuar?";
+            if (!Confirm("Confirmar exclusão de duplicados", question))
+            {
+                StorageStatusBanner = "Nenhum arquivo foi apagado.";
+                return;
+            }
+
+            IsBusyStorage = true;
+            StorageStatusBanner = "Conferindo cópias e removendo...";
+            InvalidateCommands();
+            (int deletedCount, long bytesFreed, List<string> skipped) result;
+            try
+            {
+                var groups = DuplicateGroups.ToList();
+                result = await Task.Run(() => StorageCleanerService.DeleteDuplicatesSafely(groups, toRecycleBin));
+            }
+            finally
+            {
+                IsBusyStorage = false;
+            }
+            var (deletedCount, bytesFreed, skipped) = result;
+            foreach (var reason in skipped)
+                _log($"[DUPLICADOS] {reason}");
 
             // Prune deleted files & singleton groups from UI
             var emptyGroups = new List<DuplicateGroupViewModel>();
@@ -578,7 +623,7 @@ namespace HardwareHub.ViewModels
                 DuplicateGroups.Remove(eg);
 
             var skippedText = skipped.Count > 0 ? $" • {skipped.Count} protegido(s)/ignorado(s)" : "";
-            var dest = SendDuplicatesToRecycleBin ? "para a Lixeira" : "permanentemente";
+            var dest = toRecycleBin ? "para a Lixeira" : "permanentemente";
             StorageStatusBanner = $"Removido(s) {deletedCount} arquivo(s) {dest} ({InstalledProgramItem.FormatBytes(bytesFreed)} liberados){skippedText}.";
             DuplicatesSummaryText = $"{DuplicateGroups.Count} grupo(s) restante(s) • {StorageStatusBanner}";
             _log($"[DUPLICADOS] {StorageStatusBanner}");

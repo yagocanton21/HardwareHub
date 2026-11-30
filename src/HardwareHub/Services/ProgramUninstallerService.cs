@@ -83,7 +83,12 @@ namespace HardwareHub.Services
         private readonly IRegistryBackend _registry;
         private readonly Func<string, string, (int ExitCode, string Output)> _exportReg;
 
-        public static string DefaultBackupsDirectory { get; } = Path.Combine(HubDataDir, "backup-uninstaller");
+        // Os .reg são importados como administrador, por isso ficam onde só um administrador grava.
+        public static string DefaultBackupsDirectory { get; } = Path.Combine(ProgramFilesDir, "HardwareHub", "Backups", "uninstaller");
+
+        // Local usado por versões anteriores: continua listado, mas pede confirmação para restaurar.
+        private static readonly string LegacyBackupsDirectory = Path.Combine(HubDataDir, "backup-uninstaller");
+        private readonly string? _legacyBackupsDir;
 
         public ProgramUninstallerService(
             string? backupsDir = null,
@@ -91,26 +96,10 @@ namespace HardwareHub.Services
             Func<string, string, (int ExitCode, string Output)>? exportRegistryHook = null)
         {
             _backupsDir = backupsDir ?? DefaultBackupsDirectory;
+            _legacyBackupsDir = backupsDir == null ? LegacyBackupsDirectory : null;
             _registry = registry ?? new WindowsRegistryBackend();
             _exportReg = exportRegistryHook ?? ExportRegistryKey;
         }
-
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        private struct SHFILEOPSTRUCT
-        {
-            public nint hwnd;
-            public uint wFunc;
-            public string pFrom;
-            public string? pTo;
-            public ushort fFlags;
-            [MarshalAs(UnmanagedType.Bool)]
-            public bool fAnyOperationsAborted;
-            public nint hNameMappings;
-            public string? lpszProgressTitle;
-        }
-
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-        private static extern int SHFileOperation(ref SHFILEOPSTRUCT lpFileOp);
 
         [DllImport("advapi32.dll", SetLastError = true)]
         private static extern int RegQueryInfoKey(
@@ -370,6 +359,8 @@ namespace HardwareHub.Services
             void AddItem(ProgramLeftoverItem item)
             {
                 if (item.Level > maxLevel) return;
+                // Só vem marcado o que não pede revisão.
+                item.IsSelected = !item.RequiresReview && item.Level != LeftoverLevel.Advanced;
                 string key = $"{item.Kind}|{item.Path}|{item.ValueName}";
                 if (!found.TryGetValue(key, out var prev) || prev.Level > item.Level)
                 {
@@ -601,7 +592,7 @@ namespace HardwareHub.Services
 
                         if (sendToRecycleBin)
                         {
-                            MoveToRecycleBin(fs.Path);
+                            RecycleBin.Delete(fs.Path);
                         }
                         else if (fs.Kind == LeftoverKind.Folder)
                         {
@@ -615,7 +606,7 @@ namespace HardwareHub.Services
                         bool stillExists = fs.Kind == LeftoverKind.Folder ? Directory.Exists(fs.Path) : File.Exists(fs.Path);
                         if (stillExists)
                         {
-                            errors.Add($"{fs.Path}: alguns arquivos estão em uso. Feche o app ou reinicie.");
+                            errors.Add($"{fs.Path}: mantido (arquivos em uso ou exclusão cancelada).");
                         }
                         else
                         {
@@ -652,23 +643,27 @@ namespace HardwareHub.Services
         public List<UninstallBackupInfo> LoadBackups()
         {
             var list = new List<UninstallBackupInfo>();
-            if (!Directory.Exists(_backupsDir)) return list;
-
-            foreach (string dir in Directory.GetDirectories(_backupsDir))
+            foreach (var (root, unprotected) in new[] { (_backupsDir, false), (_legacyBackupsDir, true) })
             {
-                try
+                if (root == null || !Directory.Exists(root)) continue;
+
+                foreach (string dir in Directory.GetDirectories(root))
                 {
-                    string infoFile = Path.Combine(dir, "info.json");
-                    if (!File.Exists(infoFile)) continue;
-                    var info = JsonSerializer.Deserialize<UninstallBackupInfo>(File.ReadAllText(infoFile));
-                    if (info != null)
+                    try
                     {
-                        info.FolderPath = dir;
-                        list.Add(info);
+                        string infoFile = Path.Combine(dir, "info.json");
+                        if (!File.Exists(infoFile)) continue;
+                        var info = JsonSerializer.Deserialize<UninstallBackupInfo>(File.ReadAllText(infoFile));
+                        if (info != null)
+                        {
+                            info.FolderPath = dir;
+                            info.IsFromUnprotectedFolder = unprotected;
+                            list.Add(info);
+                        }
                     }
-                }
-                catch
-                {
+                    catch
+                    {
+                    }
                 }
             }
 
@@ -737,6 +732,7 @@ namespace HardwareHub.Services
             if (IsInsideOrEqual(full, WindowsDir)) return false;
             if (full.Contains(@"\WindowsApps", StringComparison.OrdinalIgnoreCase)) return false;
             if (IsInsideOrEqual(full, HubDataDir)) return false;
+            if (IsInsideOrEqual(full, Path.Combine(ProgramFilesDir, "HardwareHub"))) return false;
 
             if (ProtectedSystemRoots.Any(r => !string.IsNullOrEmpty(r) &&
                 (full.Equals(r, StringComparison.OrdinalIgnoreCase) || IsInsideOrEqual(r, full))))
@@ -756,17 +752,7 @@ namespace HardwareHub.Services
                 if (IsInsideOrEqual(full, other) || IsInsideOrEqual(other, full)) return false;
             }
 
-            if (Directory.Exists(full))
-            {
-                try
-                {
-                    if ((File.GetAttributes(full) & FileAttributes.ReparsePoint) != 0) return false;
-                }
-                catch
-                {
-                    return false;
-                }
-            }
+            if (FileSafety.CrossesReparsePoint(full)) return false;
 
             int depth = full.Split('\\', StringSplitOptions.RemoveEmptyEntries).Length;
             string? parent = Path.GetDirectoryName(full)?.TrimEnd('\\');
@@ -805,23 +791,6 @@ namespace HardwareHub.Services
             string output = proc.StandardOutput.ReadToEnd() + "\n" + proc.StandardError.ReadToEnd();
             proc.WaitForExit(30_000);
             return (proc.ExitCode, output);
-        }
-
-        private static void MoveToRecycleBin(string path)
-        {
-            const uint FO_DELETE = 3;
-            const ushort FOF_SILENT = 0x0004;
-            const ushort FOF_NOCONFIRMATION = 0x0010;
-            const ushort FOF_ALLOWUNDO = 0x0040;
-            const ushort FOF_NOERRORUI = 0x0400;
-
-            var op = new SHFILEOPSTRUCT
-            {
-                wFunc = FO_DELETE,
-                pFrom = path + "\0\0",
-                fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI
-            };
-            SHFileOperation(ref op);
         }
 
         private static IEnumerable<(string RootPath, string Label)> GetDefaultScanRoots()

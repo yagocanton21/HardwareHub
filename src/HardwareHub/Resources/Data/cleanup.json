@@ -7,7 +7,8 @@
 //   "programa":  nome mostrado nesse aviso ("Feche o Chrome para limpar").
 //   "servicos":  serviços do Windows parados durante a limpeza e religados depois (só os que estavam rodando).
 //   "aviso":     frase curta mostrada na faixa amarela quando o item está marcado (o que some de vez).
-//   "especial":  lixeira | dism-componentes | restauracao-antigos | drivers-antigos | cleanmgr:<nome do item da Limpeza de Disco>
+//   "especial":  lixeira | dism-componentes | otimizacao-entrega | cleanmgr:<item tratado pelo próprio HUB>
+//   "pularSeAtualizacaoPendente": não apaga enquanto o Windows instala atualização ou aguarda reinício.
 //   "{Steam}" no caminho: pasta onde a Steam está instalada (lida do registro).
 [
   // ---------------- Arquivos temporários ----------------
@@ -97,6 +98,7 @@
     "nivel": "seguro",
     "recomendado": true,
     "servicos": [ "wuauserv" ],
+    "pularSeAtualizacaoPendente": true,
     "alvos": [ { "caminho": "%SystemRoot%\\SoftwareDistribution\\Download", "idadeMinimaHoras": 24 } ]
   },
   {
@@ -147,9 +149,10 @@
     "id": "instalacao-temporaria-windows",
     "categoria": "Sistema",
     "titulo": "Arquivos temporários de instalação do Windows ($WINDOWS.~BT)",
-    "descricao": "Pastas que o Windows cria ao instalar uma versão nova (atualização grande). O HUB apaga pela Limpeza de Disco do próprio Windows. Se uma atualização grande estiver pela metade, ela recomeça do zero.",
+    "descricao": "Pastas que o Windows cria ao instalar uma versão nova (atualização grande). Arquivos protegidos pelo Windows são mantidos. O item é pulado se houver atualização em andamento ou aguardando reinício.",
     "nivel": "avancado",
     "especial": "cleanmgr:Temporary Setup Files",
+    "pularSeAtualizacaoPendente": true,
     "alvos": [
       { "caminho": "%SystemDrive%\\$WINDOWS.~BT" },
       { "caminho": "%SystemDrive%\\$Windows.~WS" },
@@ -161,22 +164,12 @@
     "id": "windows-anterior",
     "categoria": "Sistema",
     "titulo": "Windows anterior (Windows.old)",
-    "descricao": "Cópia do Windows que existia antes da última atualização grande ou reinstalação. O HUB apaga pela Limpeza de Disco do próprio Windows, e não apaga se encontrar arquivos pessoais dentro (Windows.old\\Users).",
+    "descricao": "Cópia do Windows que existia antes da última atualização grande ou reinstalação. Não apaga se encontrar arquivos nos perfis de usuário (Windows.old\\Users). Arquivos protegidos pelo Windows são mantidos; para remover tudo, use a Limpeza de Disco do Windows.",
     "nivel": "avancado",
     "especial": "cleanmgr:Previous Installations",
     "alvos": [ { "caminho": "%SystemDrive%\\Windows.old" } ],
     "aviso": "Windows anterior (Windows.old): não dá mais para voltar à versão antiga do Windows."
   },
-  {
-    "id": "pontos-restauracao-antigos",
-    "categoria": "Sistema",
-    "titulo": "Pontos de restauração antigos",
-    "descricao": "Apaga os pontos de restauração do sistema mais velhos. Ficam o mais recente e todos os criados nos últimos 7 dias.",
-    "nivel": "avancado",
-    "especial": "restauracao-antigos",
-    "aviso": "Pontos de restauração antigos: só dá para voltar o PC até o ponto mais recente (e os dos últimos 7 dias)."
-  },
-
   // ---------------- Cache ----------------
   {
     "id": "miniaturas",
@@ -485,14 +478,5 @@
     "descricao": "Pasta C:\\Intel, onde os instaladores de driver da Intel (vídeo, Wi-Fi, chipset) deixam arquivos e registros. Só apaga o que tem mais de 24 horas. O driver instalado continua funcionando.",
     "nivel": "moderado",
     "alvos": [ { "caminho": "%SystemDrive%\\Intel", "idadeMinimaHoras": 24 } ]
-  },
-  {
-    "id": "drivers-antigos",
-    "categoria": "Instaladores de drivers",
-    "titulo": "Versões antigas de drivers guardadas pelo Windows",
-    "descricao": "Cópias de drivers que já têm uma versão mais nova instalada (DriverStore). O HUB só remove pela ferramenta do Windows (pnputil) e só as versões que nenhum aparelho usa, nem os desconectados.",
-    "nivel": "avancado",
-    "especial": "drivers-antigos",
-    "aviso": "Drivers antigos: não dá mais para voltar ao driver anterior pelo Gerenciador de Dispositivos."
   }
 ]

@@ -266,6 +266,10 @@ namespace HardwareHub.Tests
             Assert.Contains(found, l => l.Kind == LeftoverKind.RegistryKey && l.Path.Contains("AcmeWidget", StringComparison.OrdinalIgnoreCase));
             Assert.DoesNotContain(found, l => l.Path.Equals(sharedOtherDir, StringComparison.OrdinalIgnoreCase));
 
+            // Pastas em AppData pedem revisão e por isso vêm desmarcadas
+            Assert.All(found.Where(l => l.RequiresReview), l => Assert.False(l.IsSelected));
+            foreach (var leftover in found) leftover.IsSelected = true;
+
             var cleanResult = await svc.CleanLeftoversAsync("AcmeWidget", found, sendToRecycleBin: false);
 
             Assert.Empty(cleanResult.Errors);
