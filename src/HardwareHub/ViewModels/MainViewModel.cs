@@ -772,15 +772,11 @@ namespace HardwareHub.ViewModels
                     UpdateHardwareMetrics();
                 });
 
-                // O executável portátil roda de forma autônoma.
-                // Se o PawnIO não estiver instalado ou não houver temperatura real detectada, instala o driver automaticamente.
-                if (!HardwareService.IsPawnIOInstalled || !_hardwareService.HasRealCpuTemperature)
+                // Driver já instalado mas sem temperatura: apenas reinicializa os sensores.
+                if (HardwareService.IsPawnIOInstalled && !_hardwareService.HasRealCpuTemperature)
                 {
-                    System.Windows.Application.Current?.Dispatcher.Invoke(() =>
-                    {
-                        AppendLog("[DRIVER] Sensores térmicos requerem o driver PawnIO. Instalando automaticamente...");
-                        InstallPawnIOCommand.Execute(null);
-                    });
+                    await _hardwareService.ReinitializeSensorsAsync();
+                    System.Windows.Application.Current?.Dispatcher.Invoke(UpdateHardwareMetrics);
                 }
 
                 _ = RefreshDisksHealthAsync();
@@ -788,8 +784,52 @@ namespace HardwareHub.ViewModels
                 if (!IsRunningUnderTestRunner())
                 {
                     _ = CheckForUpdatesAsync(silent: true);
+                    if (!HardwareService.IsPawnIOInstalled)
+                    {
+                        _ = System.Windows.Application.Current?.Dispatcher.BeginInvoke(new Action(OfferPawnIOInstall));
+                    }
                 }
             });
+        }
+
+        private static string PawnIODeclinedMarkerPath => System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HardwareHub", "pawnio-declined");
+
+        /// <summary>
+        /// Pergunta antes de instalar o driver de kernel. A recusa é lembrada;
+        /// a instalação continua disponível pelo botão da interface.
+        /// </summary>
+        private void OfferPawnIOInstall()
+        {
+            if (System.IO.File.Exists(PawnIODeclinedMarkerPath))
+            {
+                AppendLog("[DRIVER] PawnIO não instalado. Use o botão de instalação do driver para ler as temperaturas.");
+                return;
+            }
+
+            var answer = System.Windows.MessageBox.Show(
+                "Para ler as temperaturas da CPU, o Hardware HUB precisa do PawnIO (driver de kernel assinado, de namazso).\n\nDeseja instalar agora?",
+                "Instalar driver de sensores",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question,
+                System.Windows.MessageBoxResult.No);
+
+            if (answer == System.Windows.MessageBoxResult.Yes)
+            {
+                InstallPawnIOCommand.Execute(null);
+                return;
+            }
+
+            AppendLog("[DRIVER] Instalação do PawnIO recusada. Você pode instalar depois pelo botão do driver.");
+            try
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PawnIODeclinedMarkerPath)!);
+                System.IO.File.WriteAllText(PawnIODeclinedMarkerPath, "");
+            }
+            catch (Exception ex)
+            {
+                AppendLog($"[DRIVER] Não foi possível salvar a preferência: {ex.Message}");
+            }
         }
 
         private static bool IsRunningUnderTestRunner()

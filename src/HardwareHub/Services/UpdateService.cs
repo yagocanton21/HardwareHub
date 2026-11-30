@@ -192,7 +192,7 @@ namespace HardwareHub.Services
                 info.LatestVersion = cleanVersion;
                 info.AssetName = "HardwareHub.exe";
                 info.DownloadUrl = $"https://github.com/{GitHubRepo}/releases/download/{tagName}/HardwareHub.exe";
-                info.Sha256SumsUrl = string.Empty;
+                info.Sha256SumsUrl = $"https://github.com/{GitHubRepo}/releases/download/{tagName}/SHA256SUMS.txt";
                 info.ErrorMessage = string.Empty;
 
                 if (latestVer > currentVer)
@@ -346,11 +346,20 @@ namespace HardwareHub.Services
                 throw new InvalidOperationException("Não foi possível identificar o caminho do executável atual para substituição.");
             }
 
-            // Usa nome fixo para facilitar diagnóstico (sem GUID)
-            string tempUpdateExe = Path.Combine(Path.GetTempPath(), "HardwareHub_NewVersion.exe");
+            // Sem o hash publicado na release não há como conferir o arquivo: não atualiza.
+            string assetName = string.IsNullOrWhiteSpace(expectedAssetName) ? "HardwareHub.exe" : expectedAssetName;
+            string? expectedSha256 = string.IsNullOrWhiteSpace(sha256SumsUrl)
+                ? null
+                : await FetchExpectedSha256Async(sha256SumsUrl, assetName, log);
 
-            // Remove qualquer download anterior incompleto
-            try { if (File.Exists(tempUpdateExe)) File.Delete(tempUpdateExe); } catch { }
+            if (expectedSha256 == null)
+            {
+                WriteUpdateLog("ERRO: Hash SHA-256 da release indisponivel. Atualizacao cancelada.", log);
+                throw new InvalidOperationException("Não foi possível obter o SHA-256 publicado para o executável. Atualização cancelada por segurança.");
+            }
+
+            string stagingDir = SecureStaging.CreateDirectory();
+            string tempUpdateExe = Path.Combine(stagingDir, "HardwareHub_NewVersion.exe");
 
             WriteUpdateLog($"Arquivo temporario: {tempUpdateExe}", log);
             log?.Invoke("[ATUALIZAÇÃO] Conectando ao servidor para baixar a nova versão...");
@@ -405,12 +414,19 @@ namespace HardwareHub.Services
                 throw new InvalidOperationException($"Arquivo baixado é inválido ({downloadedFileInfo.Length} bytes).");
             }
 
-            log?.Invoke("[ATUALIZAÇÃO] Download verificado. Criando script de substituição...");
+            if (!await FileMatchesSha256Async(tempUpdateExe, expectedSha256))
+            {
+                SecureStaging.TryDelete(stagingDir);
+                WriteUpdateLog("ERRO: SHA-256 do arquivo baixado nao confere com o publicado.", log);
+                throw new InvalidOperationException("O arquivo baixado não confere com o SHA-256 publicado. Atualização cancelada.");
+            }
+
+            log?.Invoke("[ATUALIZAÇÃO] Download verificado (SHA-256 confere). Criando script de substituição...");
 
             // ═══════════════════ SCRIPT DE ATUALIZAÇÃO (POWERSHELL) ═══════════════════
             // Os caminhos são codificados em Base64 para preservar acentos, espaços,
             // aspas simples e quaisquer caracteres do perfil do usuário.
-            string updaterPs1 = Path.Combine(Path.GetTempPath(), "HardwareHub_Updater.ps1");
+            string updaterPs1 = Path.Combine(stagingDir, "HardwareHub_Updater.ps1");
             int currentPid = Environment.ProcessId;
             string oldExePath = currentExePath + ".old";
 
@@ -462,6 +478,8 @@ try {{
 }} catch {{
     Write-UpdateLog ('ERRO CRITICO: ' + $_.Exception.Message)
 }}
+
+Remove-Item -LiteralPath (Split-Path -LiteralPath $source) -Recurse -Force -ErrorAction SilentlyContinue
 ";
 
             WriteUpdateLog($"Escrevendo script de atualizacao em: {updaterPs1}", log);
@@ -478,12 +496,12 @@ try {{
             // ═══════════════════ INICIA O SCRIPT COM ELEVAÇÃO TOTAL ═══════════════════
             var psi = new ProcessStartInfo
             {
-                FileName = "powershell.exe",
+                FileName = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
                 Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{updaterPs1}\"",
                 UseShellExecute = true,      // Executa de forma desacoplada
                 Verb = "runas",              // Garante permissões administrativas
                 WindowStyle = ProcessWindowStyle.Hidden,
-                WorkingDirectory = Path.GetDirectoryName(updaterPs1) ?? ""
+                WorkingDirectory = Environment.SystemDirectory
             };
 
             WriteUpdateLog("Iniciando script de atualizacao com elevacao...", log);
@@ -527,7 +545,14 @@ try {{
             Environment.Exit(0);
         }
 
-        private async Task<string?> FetchExpectedSha256Async(string sha256SumsUrl, string assetName, Action<string>? log)
+        internal static async Task<bool> FileMatchesSha256Async(string filePath, string expectedHex)
+        {
+            using var stream = File.OpenRead(filePath);
+            byte[] hash = await SHA256.HashDataAsync(stream);
+            return Convert.ToHexString(hash).Equals(expectedHex.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        internal async Task<string?> FetchExpectedSha256Async(string sha256SumsUrl, string assetName, Action<string>? log)
         {
             try
             {

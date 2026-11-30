@@ -261,6 +261,7 @@ namespace HardwareHub.Tests
             Assert.Equal(26_214_400, update.AssetSizeBytes);
             Assert.Equal(string.Empty, update.ErrorMessage);
             Assert.Contains("Recurso entregue sem limite da API", update.Changelog);
+            Assert.Equal("https://github.com/yagocanton21/HardwareHub/releases/download/v1.0.99/SHA256SUMS.txt", update.Sha256SumsUrl);
         }
 
         private sealed class StubHttpHandler : HttpMessageHandler

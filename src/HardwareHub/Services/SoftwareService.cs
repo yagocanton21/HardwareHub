@@ -581,7 +581,7 @@ namespace HardwareHub.Services
                 item.StatusMessage = "Baixando instalador oficial...";
                 logCallback("[OFFICE] Baixando instalador oficial direto da CDN da Microsoft (officecdn.microsoft.com)...");
 
-                string tempSetup = Path.Combine(Path.GetTempPath(), "OfficeSetup.exe");
+                string tempSetup = Path.Combine(SecureStaging.CreateDirectory(), "OfficeSetup.exe");
                 using (var httpClient = new System.Net.Http.HttpClient())
                 {
                     httpClient.Timeout = TimeSpan.FromMinutes(5);
@@ -590,6 +590,16 @@ namespace HardwareHub.Services
 
                     using var fs = new FileStream(tempSetup, FileMode.Create, FileAccess.Write, FileShare.None);
                     await response.Content.CopyToAsync(fs);
+                }
+
+                if (!await SignatureVerifier.IsSignedByAsync(tempSetup, "Microsoft Corporation"))
+                {
+                    SecureStaging.TryDelete(Path.GetDirectoryName(tempSetup));
+                    item.Status = PackageStatus.Failed;
+                    item.StatusMessage = "Assinatura inválida";
+                    item.IsIndeterminate = false;
+                    logCallback("[OFFICE ERRO] O instalador baixado não tem assinatura válida da Microsoft. Execução cancelada.");
+                    return false;
                 }
 
                 item.StatusMessage = "Iniciando instalador do Office...";
@@ -627,9 +637,11 @@ namespace HardwareHub.Services
 
         public async Task<bool> InstallPawnIODirectAsync(Action<string> logCallback)
         {
+            string? stagingDir = null;
             try
             {
-                string tempSetup = Path.Combine(Path.GetTempPath(), "PawnIO_setup.exe");
+                stagingDir = SecureStaging.CreateDirectory();
+                string tempSetup = Path.Combine(stagingDir, "PawnIO_setup.exe");
                 bool fileReady = false;
 
                 // 1. Tenta extrair instalador embutido no executável (funciona 100% offline!)
@@ -668,6 +680,13 @@ namespace HardwareHub.Services
 
                     using var fs = new FileStream(tempSetup, FileMode.Create, FileAccess.Write, FileShare.None);
                     await response.Content.CopyToAsync(fs);
+                    fs.Close();
+
+                    if (!await SignatureVerifier.IsSignedByAsync(tempSetup, "namazso"))
+                    {
+                        logCallback("[DRIVER] O instalador baixado não tem assinatura válida do autor. Execução cancelada.");
+                        return false;
+                    }
                     fileReady = true;
                 }
 
@@ -705,12 +724,7 @@ namespace HardwareHub.Services
             }
             finally
             {
-                try
-                {
-                    string tempSetup = Path.Combine(Path.GetTempPath(), "PawnIO_setup.exe");
-                    if (File.Exists(tempSetup)) File.Delete(tempSetup);
-                }
-                catch { }
+                SecureStaging.TryDelete(stagingDir);
             }
         }
 

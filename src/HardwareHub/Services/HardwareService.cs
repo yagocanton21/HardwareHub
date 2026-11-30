@@ -748,8 +748,7 @@ namespace HardwareHub.Services
                 string[] candidates = {
                     Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\..\hwi_854\HWiNFO64.exe")),
                     Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\hwi_854\HWiNFO64.exe")),
-                    Path.GetFullPath(Path.Combine(baseDir, @"hwi_854\HWiNFO64.exe")),
-                    @"C:\Users\Yago Canton\Desktop\HUB\hwi_854\HWiNFO64.exe"
+                    Path.GetFullPath(Path.Combine(baseDir, @"hwi_854\HWiNFO64.exe"))
                 };
 
                 foreach (var exePath in candidates)

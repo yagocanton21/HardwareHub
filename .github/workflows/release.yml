@@ -41,6 +41,10 @@ jobs:
       - name: Restore Dependencies
         run: dotnet restore src/HardwareHub/HardwareHub.csproj
 
+      - name: Run Tests
+        timeout-minutes: 15
+        run: dotnet test tests/HardwareHub.Tests/HardwareHub.Tests.csproj -c Release
+
       - name: Publish Self-Contained Single File EXE
         shell: pwsh
         run: |
@@ -66,6 +70,12 @@ jobs:
           $size = (Get-Item "dist/release/HardwareHub.exe").Length / 1MB
           Write-Host ("HardwareHub.exe built successfully! Size: {0:N1} MB" -f $size)
 
+      - name: Generate SHA256SUMS
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "dist/release/HardwareHub.exe" -Algorithm SHA256).Hash.ToLower()
+          "$hash  HardwareHub.exe" | Out-File "dist/release/SHA256SUMS.txt" -Encoding ascii
+
       - name: Create GitHub Release and Upload Asset
         uses: softprops/action-gh-release@v2
         with:
@@ -77,5 +87,7 @@ jobs:
           generate_release_notes: true
           files: |
             dist/release/HardwareHub.exe
+            dist/release/SHA256SUMS.txt
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
